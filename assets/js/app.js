@@ -243,7 +243,7 @@ pages.home.after=()=>{
    const f0=new Image();f0.onload=()=>{if(!started||!im[Math.round(cur)]?.complete)c.drawImage(f0,0,0,cv.width,cv.height)};f0.src=first;
    const tick=now=>{raf=0;if(!cv.isConnected)return;const dt=Math.min(.25,(now-lt)/1000||.016);lt=now;const d=tg-cur,st=dt*fps;if(Math.abs(d)<=st){cur=tg;draw();return}cur+=Math.sign(d)*st;draw();raf=requestAnimationFrame(tick)};
    return{load,to(f){tg=Math.max(0,Math.min(n-1,f));load();if(!raf){lt=performance.now();raf=requestAnimationFrame(tick)}},set(f){cur=tg=f;draw()}}};
-  const fseq=mkSeq($('#pkFilm'),'img/seq/film',176,'img/seq/film/000.webp',22);
+  const fseq=mkSeq($('#pkFilm'),'img/seq/film',176,'img/seq/film/000.webp',40);
   const STOP=[0,39,84,175];let filmAt=0;
   const seaV=$('#pkSeaV');let seaOn=false;const seaGo=()=>{if(seaOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;seaOn=true;seaV.src='img/os-sea.mp4?v=5';seaV.addEventListener('playing',()=>seaV.classList.add('on'),{once:true});seaV.play().catch(()=>{})};
   const seqSync=()=>{const c=+sec.dataset.ch||0;if(Math.abs(c-filmAt)>1)fseq.set(STOP[c+(c>filmAt?-1:1)]);fseq.to(STOP[c]);filmAt=c;if(seaOn){c===0?seaV.play().catch(()=>{}):seaV.pause()}};
