@@ -138,6 +138,7 @@ function onScroll(f){addEventListener('scroll',f,{passive:true});cleanups.push((
 
 const pages={};
 /* ── 首頁 ── */
+const M3D=/[?&]3d\b/.test(location.search);
 const PK3=()=>['oceanstar','modules','double'].map(id=>db.product(id)).filter(p=>p&&p.active!==false);
 const CUT_SOFT={ouying:1,wave:1,surge:1};
 pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
@@ -145,7 +146,8 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
  <section class="pk" id="pk" data-ch="0">
   <div class="pk-stick" id="pkStick">
    <div class="pk-img sea"><div class="bx"><img src="img/os-sea.webp?v=6" alt="床墊漂在月光下的海面上"><video id="pkSeaV" muted loop playsinline preload="none" poster="img/os-sea.webp?v=6"></video><div class="pet" id="pkPet"><span class="pet-hint">點點小鷗</span></div></div></div>
-   <div class="pk-img mv"><div class="bx"><canvas class="fr" id="pkFilm" width="1440" height="810" role="img" aria-label="鷗鷗睏床墊：轉到正面、靠近看標章、再一層一層拆開"></canvas><i style="left:40.4%;top:10.6%;--d:0ms">1</i><i style="left:40.6%;top:22.4%;--d:90ms">2</i><i style="left:40.6%;top:29.4%;--d:180ms">3</i><i style="left:40.6%;top:41.2%;--d:270ms">4</i><i style="left:40.2%;top:58%;--d:360ms">5</i><i style="left:40.4%;top:79.5%;--d:450ms">6</i></div></div>
+   ${M3D?`<div class="pk-glow" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div><div class="pk-word" aria-hidden="true"><b data-ch="1">COMFORT</b><b data-ch="2">NON-TOXIC</b><b data-ch="3">DURABLE</b></div><div class="pk-img m3" id="pk3d" role="img" aria-label="鷗鷗睏床墊 3D：轉到正面、靠近看標章、再一層一層拆開"></div>`:''}
+   <div class="pk-img mv"${M3D?' hidden':''}><div class="bx"><canvas class="fr" id="pkFilm" width="1440" height="810" role="img" aria-label="鷗鷗睏床墊：轉到正面、靠近看標章、再一層一層拆開"></canvas><i style="left:40.4%;top:10.6%;--d:0ms">1</i><i style="left:40.6%;top:22.4%;--d:90ms">2</i><i style="left:40.6%;top:29.4%;--d:180ms">3</i><i style="left:40.6%;top:41.2%;--d:270ms">4</i><i style="left:40.2%;top:58%;--d:360ms">5</i><i style="left:40.4%;top:79.5%;--d:450ms">6</i></div></div>
    <div class="pk-p pk-hero on" data-ch="0"><span class="eyebrow">Sleepy Gulls ・ 鷗鷗睏家居</span>
     <h1>好好睡，<br>是一件<em>認真</em>的事。</h1><p class="slogan">鷗鷗睏，侯哩侯侯啊睏。</p>
     <ul class="pk-three"><li><b>舒適</b><span>身體被好好接住</span></li><li><b>全無毒</b><span>認證標章看得見</span></li><li><b>耐用</b><span>全床十年保固*</span></li></ul>
@@ -243,7 +245,8 @@ pages.home.after=()=>{
    const f0=new Image();f0.onload=()=>{if(!started||!im[Math.round(cur)]?.complete)c.drawImage(f0,0,0,cv.width,cv.height)};f0.src=first;
    const tick=now=>{raf=0;if(!cv.isConnected)return;const dt=Math.min(.25,(now-lt)/1000||.016);lt=now;const d=tg-cur,st=dt*fps;if(Math.abs(d)<=st){cur=tg;draw();return}cur+=Math.sign(d)*st;draw();raf=requestAnimationFrame(tick)};
    return{get cur(){return cur},get tg(){return tg},load,to(f){tg=Math.max(0,Math.min(n-1,f));load();if(!raf){lt=performance.now();raf=requestAnimationFrame(tick)}},set(f){cur=tg=f;draw()}}};
-  const fseq=mkSeq($('#pkFilm'),'img/seq/film',176,'img/seq/film/000.webp?v=2',40);
+  const fseq=M3D?{set(){},to(){},load(){}}:mkSeq($('#pkFilm'),'img/seq/film',176,'img/seq/film/000.webp?v=2',40);
+  if(M3D&&window.SGMat3D){const m=SGMat3D.mount($('#pk3d'),sec);if(m)cleanups.push(()=>m.dispose())}
   const STOP=[0,39,84,175];let filmAt=0;
   const seaV=$('#pkSeaV');let seaOn=false;const seaGo=()=>{if(seaOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;seaOn=true;seaV.src='img/os-sea.mp4?v=6';seaV.addEventListener('playing',()=>seaV.classList.add('on'),{once:true});seaV.play().catch(()=>{})};
   const seqSync=()=>{const c=+sec.dataset.ch||0;if(Math.abs(c-filmAt)>1)fseq.set(STOP[c+(c>filmAt?-1:1)]);fseq.to(STOP[c]);filmAt=c;if(seaOn){c===0?seaV.play().catch(()=>{}):seaV.pause()}};
