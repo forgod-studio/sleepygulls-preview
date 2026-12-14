@@ -787,3 +787,5 @@ textarea.field{height:auto;padding:12px 14px;min-height:110px;resize:vertical}
  .lay6{gap:4px;margin-bottom:10px}.lay6 span{display:none}.lay6 b{font-size:13px;line-height:18px}}
 
 @media(max-width:900px){.pk-img.xpl i{width:16px;height:16px;font-size:10px;line-height:16px;margin:-8px 0 0 -8px;box-shadow:none}}
+
+@media(max-width:900px){.pk-img.xpl i{width:14px;height:14px;font-size:9px;line-height:14px;margin:-7px 0 0 -7px}}

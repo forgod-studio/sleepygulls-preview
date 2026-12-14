@@ -146,7 +146,7 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
   <div class="pk-stick" id="pkStick">
    <div class="pk-img sea"><img src="img/os-sea.webp" alt="小鷗站在海洋之星床墊上，月光照著海面"></div>
    <div class="pk-img studio"><img src="img/os-studio.webp" alt="海洋之星床墊"></div>
-   <div class="pk-img xpl"><div class="bx"><img src="img/os-explode.webp?v=2" alt="海洋之星床墊結構拆開圖"><i style="left:40.1%;top:13.9%;--d:0ms">1</i><i style="left:37.6%;top:24.4%;--d:90ms">2</i><i style="left:40.6%;top:27.5%;--d:180ms">3</i><i style="left:40.2%;top:38.2%;--d:270ms">4</i><i style="left:39.4%;top:52.8%;--d:360ms">5</i><i style="left:39.3%;top:68%;--d:450ms">6</i></div></div>
+   <div class="pk-img xpl"><div class="bx"><img src="img/os-explode.webp?v=2" alt="海洋之星床墊結構拆開圖"><i style="left:40.1%;top:13.9%;--d:0ms">1</i><i style="left:39.5%;top:23.6%;--d:90ms">2</i><i style="left:39.5%;top:28.6%;--d:180ms">3</i><i style="left:40.2%;top:38.2%;--d:270ms">4</i><i style="left:39.4%;top:52.8%;--d:360ms">5</i><i style="left:39.3%;top:68%;--d:450ms">6</i></div></div>
    <div class="pk-p pk-hero on" data-ch="0"><span class="eyebrow">Sleepy Gulls ・ 鷗鷗睏家居</span>
     <h1>好好睡，<br>是一件<em>認真</em>的事。</h1><p class="slogan">鷗鷗睏，侯哩侯侯啊睏。</p>
     <p class="sub"><b id="pkName"></b><span id="pkTier"></span><i id="pkTag"></i><u id="pkPrice"></u></p>
