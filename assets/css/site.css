@@ -760,3 +760,4 @@ textarea.field{height:auto;padding:12px 14px;min-height:110px;resize:vertical}
  .pk-hero .sub{margin:10px 0 12px;grid-template-columns:auto 1fr;column-gap:12px;align-items:baseline}.pk-hero .sub i{display:none}.pk-hero .sub span{grid-column:1/-1;order:3}.pk-hero .sub u{margin:0;text-align:right}
  .pk-hero .row{flex-wrap:nowrap;gap:8px}.pk-hero .btn{padding:12px 14px;font-size:13px;white-space:nowrap}
  .pk-hero .down{margin-top:10px}}
+@media(max-width:900px){.pk-hero{width:auto}.pk-hero .sub u{white-space:nowrap}}
