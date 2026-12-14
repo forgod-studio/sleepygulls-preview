@@ -266,26 +266,57 @@ pages.home.after=()=>{
  twoFeel($('#bedx'));film($('#film'));eventBox($('#eventBox'));gallery($('#homeGrid'));};
 
 /* 一床兩感：左右軟硬互動 */
-function twoFeel(host){const N=18;
- host.innerHTML=`<svg viewBox="0 0 600 300"><defs><linearGradient id="tf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#EEF3F7"/></linearGradient></defs>
-  <g id="tfL"></g><g id="tfR"></g><rect x="20" y="250" width="560" height="14" rx="5" fill="#2E3443"/><line x1="300" y1="70" x2="300" y2="262" stroke="#1D2738" stroke-dasharray="4 6" opacity=".35"/>
-  <text x="150" y="292" text-anchor="middle" font-size="14" fill="#47536A" letter-spacing="3">左側</text><text x="450" y="292" text-anchor="middle" font-size="14" fill="#47536A" letter-spacing="3">右側</text></svg>
+function twoFeel(host){
+ /* 同一張床、兩個人並排躺。先看到俯視（兩個人躺在同一張床上），往下滑時轉成從床尾看的剖面：
+    兩雙腳朝著你，左半邊、右半邊各自依軟硬下陷。左右顏色一致，只用下陷深淺表現。 */
+ const quilt=`<pattern id="tfq" width="38" height="38" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="38" height="38" fill="#FBFAF6"/><path d="M0 0H38M0 0V38" stroke="#D5DAE0" stroke-width="1.4"/></pattern>`;
+ host.innerHTML=`<div class="tfview">
+  <svg class="tfB" viewBox="0 0 600 330"><defs><linearGradient id="tf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#EEF3F7"/></linearGradient></defs>
+   <g id="tfX"></g><rect x="20" y="268" width="560" height="14" rx="5" fill="#2E3443"/>
+   <line x1="300" y1="92" x2="300" y2="266" stroke="#1D2738" stroke-dasharray="3 7" opacity=".22"/>
+   <text x="165" y="312" text-anchor="middle" font-size="14" fill="#47536A" letter-spacing="3">左側</text><text x="435" y="312" text-anchor="middle" font-size="14" fill="#47536A" letter-spacing="3">右側</text></svg>
+  <svg class="tfA" viewBox="0 0 600 330"><defs>${quilt}</defs>
+   <rect x="120" y="8" width="360" height="314" rx="26" fill="#5E646D"/><rect x="126" y="12" width="348" height="302" rx="22" fill="url(#tfq)" stroke="#1B1E25" stroke-width="2.5"/>
+   <rect x="150" y="26" width="130" height="58" rx="20" fill="#fff" stroke="#C9D2DC"/><rect x="320" y="26" width="130" height="58" rx="20" fill="#fff" stroke="#C9D2DC"/>
+   <circle cx="215" cy="62" r="25" fill="#FFF1DC" stroke="#9DB4CB"/><circle cx="385" cy="62" r="25" fill="#FFF1DC" stroke="#9DB4CB"/>
+   <path d="M136 104 Q300 88 464 104 V292 Q464 306 450 306 H150 Q136 306 136 292Z" fill="#BFE1F2" stroke="#9DB4CB"/>
+   <path d="M136 120 Q300 104 464 120" fill="none" stroke="#fff" stroke-width="5" opacity=".8"/>
+   <ellipse cx="215" cy="200" rx="52" ry="92" fill="#fff" opacity=".28"/><ellipse cx="385" cy="200" rx="52" ry="92" fill="#fff" opacity=".28"/>
+   <line x1="300" y1="14" x2="300" y2="312" stroke="#1D2738" stroke-dasharray="3 7" opacity=".25"/></svg></div>
+  <p class="tfcap" id="tfCap">同一張床，兩個人。</p>
   <div class="sliders"><div class="sl"><label>左側 <b id="tfLv"></b></label><input type="range" min="0" max="100" value="0" id="tfLs"><div class="ends"><span>偏軟</span><span>偏硬</span></div></div><div class="sl"><label>右側 <b id="tfRv"></b></label><input type="range" min="0" max="100" value="100" id="tfRs"><div class="ends"><span>偏軟</span><span>偏硬</span></div></div></div>`;
- const F=[1.6,4.6],names=['偏軟','偏硬'];let cur={L:F[0],R:F[1]},tgt={L:F[0],R:F[1]};
- function side(g,x0,f,t){const sink=(6-f)*9;let s='';
-  for(let i=0;i<9;i++){const x=x0+18+i*30,d=Math.exp(-Math.pow((i-4)/2.4,2))*sink,h=110-d;s+=`<rect x="${x}" y="${250-h}" width="22" height="${h}" rx="9" fill="#F2F2EE" stroke="#B9C2CC"/>`;
-   for(let k=1;k<5;k++)s+=`<line x1="${x+2}" x2="${x+20}" y1="${250-h*k/5}" y2="${250-h*k/5+4}" stroke="#C6CDD6"/>`}
-  const top=(i)=>140+Math.exp(-Math.pow((i-4)/2.4,2))*sink;let path=`M${x0+8} ${top(0)-26}`;for(let i=0;i<=8;i++)path+=` L${x0+29+i*30} ${top(i)-26}`;path+=` L${x0+292} ${top(8)-26} L${x0+292} 140 L${x0+8} 140Z`;
-  s+=`<path d="M${x0+8} ${top(0)-30} ${[...Array(9)].map((_,i)=>`L${x0+29+i*30} ${top(i)-30}`).join(' ')} L${x0+292} ${top(8)-30} L${x0+292} ${top(8)} ${[...Array(9)].map((_,i)=>`L${x0+29+(8-i)*30} ${top(8-i)}`).join(' ')} L${x0+8} ${top(0)}Z" fill="url(#tf)" stroke="#9DB4CB"/>`;
-  const by=top(4)-30;s+=`<ellipse cx="${x0+150}" cy="${by-20+Math.sin(t*2+x0)*1.5}" rx="100" ry="${22}" fill="#BFE1F2" opacity=".9"/><circle cx="${x0+48}" cy="${by-30+Math.sin(t*2+x0)*1.5}" r="22" fill="#FFF7EA" stroke="#9DB4CB"/>`;
-  g.innerHTML=s}
- const Ls=$('#tfLs',host),Rs=$('#tfRs',host);
- const upd=()=>{const l=+Ls.value>=50?1:0,r=+Rs.value>=50?1:0;tgt.L=F[l];tgt.R=F[r];$('#tfLv',host).textContent=names[l];$('#tfRv',host).textContent=names[r]};
+ const SINK=[34,9],names=['偏軟','偏硬'];let cur={L:SINK[0],R:SINK[1]},tgt={L:SINK[0],R:SINK[1]},p=0,tp=0;
+ const N=18,X0=34,STEP=29.6,BASE=268,H=112,TH=28;
+ function draw(t){const dip=x=>cur.L*Math.exp(-Math.pow((x-165)/78,2))+cur.R*Math.exp(-Math.pow((x-435)/78,2));
+  const top=x=>BASE-H+dip(x);let s='';
+  /* 人（在床墊後面畫，下半身被床面遮住，看起來就是陷進去）*/
+  for(const xc of[165,435]){const y=top(xc)-TH,b=Math.sin(t*1.6+xc)*1.2;
+   s+=`<circle cx="${xc}" cy="${y-50+b}" r="24" fill="#FFF1DC" stroke="#9DB4CB"/><ellipse cx="${xc}" cy="${y-12+b}" rx="92" ry="36" fill="#BFE1F2" stroke="#9DB4CB"/>`}
+  /* 彈簧：一整排、中間不斷開 */
+  for(let i=0;i<N;i++){const x=X0+i*STEP,xm=x+12,h=BASE-top(xm);s+=`<rect x="${x}" y="${BASE-h}" width="24" height="${h}" rx="9" fill="#F2F2EE" stroke="#B9C2CC"/>`;
+   for(let k=1;k<5;k++)s+=`<line x1="${x+2}" x2="${x+22}" y1="${BASE-h*k/5}" y2="${BASE-h*k/5+4}" stroke="#C6CDD6"/>`}
+  /* 舒適層：一整片 */
+  let up='',dn='';for(let x=26;x<=574;x+=8){up+=` L${x} ${top(x)-TH}`;dn=` L${x} ${top(x)}`+dn}
+  s+=`<path d="M26 ${top(26)-TH}${up}${dn}Z" fill="url(#tf)" stroke="#9DB4CB" stroke-linejoin="round"/><path d="M26 ${top(26)-TH}${up}" fill="none" stroke="#1B1E25" stroke-width="2.2"/>`;
+  /* 兩雙腳朝著你 */
+  for(const xc of[165,435]){const y=top(xc)-TH,b=Math.sin(t*1.6+xc)*1.2;
+   for(const dx of[-22,22])s+=`<ellipse cx="${xc+dx}" cy="${y-21+b}" rx="12.5" ry="19" fill="#FFF1DC" stroke="#9DB4CB"/><path d="M${xc+dx-7} ${y-33+b} q7 -5 14 0" fill="none" stroke="#9DB4CB" stroke-width="1.2"/>`}
+  X.innerHTML=s}
+ const X=$('#tfX',host),A=$('.tfA',host),B=$('.tfB',host),cap=$('#tfCap',host),Ls=$('#tfLs',host),Rs=$('#tfRs',host);
+ const upd=()=>{const l=+Ls.value>=50?1:0,r=+Rs.value>=50?1:0;tgt.L=SINK[l];tgt.R=SINK[r];$('#tfLv',host).textContent=names[l];$('#tfRv',host).textContent=names[r]};
  /* 只有兩段：放開後滑桿自己滑到最近的那一端 */
- const snap=el=>{const to=+el.value>=50?100:0,from=+el.value,t0=performance.now();cancelAnimationFrame(el._a);(function f(t){const k=Math.min(1,(t-t0)/420),e=1-Math.pow(1-k,3);el.value=from+(to-from)*e;if(k<1)el._a=requestAnimationFrame(f)})(t0);upd()};
- [Ls,Rs].forEach(el=>{el.oninput=()=>{cancelAnimationFrame(el._a);upd()};el.onchange=()=>snap(el);el.addEventListener('pointerup',()=>snap(el));el.addEventListener('touchend',()=>snap(el),{passive:true})});upd();
+ const snap=el=>{const to=+el.value>=50?100:0,from=+el.value,t0=performance.now();cancelAnimationFrame(el._a);(function f(t){const k=Math.min(1,(t-t0)/420),e=1-Math.pow(1-k,3);el.value=from+(to-from)*e;if(k<1)el._a=requestAnimationFrame(f)})(t0);upd();tp=1};
+ [Ls,Rs].forEach(el=>{el.oninput=()=>{cancelAnimationFrame(el._a);upd();tp=1};el.onchange=()=>snap(el);el.addEventListener('pointerup',()=>snap(el));el.addEventListener('touchend',()=>snap(el),{passive:true})});upd();
+ /* 俯視 → 床尾視角：電腦跟著捲動走；手機進到畫面後一次播完（一段式）*/
+ const view=$('.tfview',host);
+ if(matchMedia('(pointer:coarse)').matches){let tm;const io=new IntersectionObserver(es=>{const e=es[0];clearTimeout(tm);if(e.intersectionRatio>=.75)tm=setTimeout(()=>tp=1,650);else if(e.intersectionRatio===0)tp=0},{threshold:[0,.75]});io.observe(view);cleanups.push(()=>io.disconnect())}
+ else onScroll(()=>{const r=view.getBoundingClientRect();tp=Math.min(1,Math.max(0,(innerHeight*.62-r.top)/(innerHeight*.34)))});
  let alive=true;cleanups.push(()=>alive=false);
- (function f(t){if(!alive)return;cur.L+=(tgt.L-cur.L)*.1;cur.R+=(tgt.R-cur.R)*.1;side($('#tfL',host),0,cur.L,t/1000);side($('#tfR',host),300,cur.R,t/1000);requestAnimationFrame(f)})(0)}
+ (function f(t){if(!alive)return;cur.L+=(tgt.L-cur.L)*.1;cur.R+=(tgt.R-cur.R)*.1;p+=(tp-p)*.07;const e=p*p*(3-2*p);
+  A.style.opacity=Math.max(0,1-e*1.7);A.style.transform=`translateY(${e*46}px) rotateX(${e*72}deg) scale(${1-e*.12})`;
+  B.style.opacity=Math.min(1,Math.max(0,(e-.3)/.5));B.style.transform=`translateY(${(1-e)*-26}px) scale(${.94+e*.06})`;
+  cap.textContent=e>.55?'從床尾看：左右兩邊，各自的軟硬。':'同一張床，兩個人。';
+  draw(t/1000);requestAnimationFrame(f)})(0)}
 function film(el){if(!el)return;const v=$('video',el);el.onclick=()=>{if(v.paused){v.play();el.classList.add('playing');el.dataset.cur='暫停'}else{v.pause();el.classList.remove('playing');el.dataset.cur='播放'}};v.onended=()=>el.classList.remove('playing')}
 /* 活動（官網「活動訊息」：年末床墊舊換新）*/
 function eventBox(el){if(!el)return;const end=new Date('2027-01-25T21:00:00+08:00');const n=db.notice();
