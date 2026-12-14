@@ -861,3 +861,27 @@ textarea.field{height:auto;padding:12px 14px;min-height:110px;resize:vertical}
 .sgc-ft{margin:0;padding:0 14px 10px;font-size:10.5px;color:var(--mute,#7A8394);text-align:center}
 @media(max-width:700px){.sgc{right:12px;bottom:12px}.sgc-fab span{display:none}.sgc-fab{padding:5px}
  .sgc-box{position:fixed;right:0;bottom:0;left:0;width:100%;height:88vh;height:88svh;border-radius:22px 22px 0 0}}
+
+/* ── 開場 v4：一支影片，滑一格播一段（海上 → 舒適正面 → 全無毒標章 → 耐用拆開）── */
+.pk-img.mv .bx{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);aspect-ratio:16/9;transform:translate(-50%,-50%);transition:transform 1.6s var(--ease)}
+.pk-img.mv canvas.fr{transition:none}
+.pk:not([data-ch="0"]) .pk-img.mv{opacity:1}
+.pk[data-ch="1"] .pk-img.mv .bx{transform:translate(calc(-50% + 17vw),-50%) scale(.86)}
+.pk[data-ch="2"] .pk-img.mv .bx{transform:translate(calc(-50% + 13vw),-50%)}
+.pk[data-ch="3"] .pk-img.mv .bx{transform:translate(calc(-50% + 6vw),calc(-50% + 3vh)) scale(.9)}
+.pk-img.mv:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--night0) 0,rgba(5,11,26,.7) 18%,transparent 44%)}
+.pk-img.mv i{position:absolute;margin:-11px 0 0 -11px;font:600 12px/22px var(--sans);font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#1D2738;text-align:center;opacity:0;transform:scale(.4);box-shadow:0 0 0 5px rgba(214,178,110,.22)}
+.pk[data-ch="3"] .pk-img.mv i{opacity:1;transform:none;transition:opacity .5s var(--ease) calc(3.6s + var(--d)),transform .6s var(--ease) calc(3.6s + var(--d))}
+.cer-x{list-style:none;margin:8px 0 16px;padding:0;display:grid;gap:10px}
+.cer-x li{display:flex;gap:12px;align-items:center}
+.cer-x img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:10px;padding:4px;flex:none}
+.cer-x b{display:block;font:600 15px var(--serif);letter-spacing:.06em;color:#fff}.cer-x span{display:block;font-size:12.5px;color:rgba(255,255,255,.72)}
+@media(max-width:900px){
+ .pk-img.mv{top:70px;height:82vw}
+ .pk-img.mv:after{background:linear-gradient(0deg,var(--night0) 0,transparent 26%)}
+ .pk-img.mv .bx{left:-23vw;top:0;width:auto;height:100%;transform:none}
+ .pk[data-ch="1"] .pk-img.mv .bx{transform:none}
+ .pk[data-ch="2"] .pk-img.mv .bx{transform:translateX(-6vw)}
+ .pk[data-ch="3"] .pk-img.mv .bx{transform:translateX(-22vw)}
+ .pk-img.mv i{width:14px;height:14px;font-size:9px;line-height:14px;margin:-7px 0 0 -7px;box-shadow:none}
+ .cer-x{gap:6px;margin-bottom:10px}.cer-x img{width:32px;height:32px;border-radius:7px}.cer-x b{font-size:13.5px}.cer-x span{font-size:11.5px}}
