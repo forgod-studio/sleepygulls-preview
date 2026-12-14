@@ -37,6 +37,40 @@ function badgeTex(src){const t=canvasTex(256,256,(c,w)=>{c.fillStyle='#fff';c.be
  const im=new Image();im.onload=()=>{const c=t.image.getContext('2d'),w=256,s=Math.min(170/im.width,170/im.height);c.save();c.beginPath();c.arc(w/2,w/2,w/2-16,0,7);c.clip();
   c.drawImage(im,w/2-im.width*s/2,w/2-im.height*s/2,im.width*s,im.height*s);c.restore();t.needsUpdate=true};im.src=src;return t}
 
+
+/* ── 寫實質感用的貼圖：菱格鋪棉（顏色＋凹凸）、針織凹凸、絨毛凹凸、攝影棚環境光 ── */
+function quiltPair(rep){const S=1024,n=4,cell=S/n;
+ const draw=(c,bump)=>{c.fillStyle=bump?'#8a8a8a':'#FBFAF6';c.fillRect(0,0,S,S);
+  for(let gx=-1;gx<=n*2;gx++)for(let gy=-1;gy<=n*2;gy++){if((gx+gy)%2)continue;const cx=gx*cell/2,cy=gy*cell/2,r=cell*.5;
+   const g=c.createRadialGradient(cx,cy,0,cx,cy,r);
+   if(bump){g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#d0d0d0');g.addColorStop(.85,'#7a7a7a');g.addColorStop(1,'#2a2a2a')}
+   else{g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.6,'rgba(250,249,245,1)');g.addColorStop(.88,'rgba(226,228,230,1)');g.addColorStop(1,'rgba(196,200,206,1)')}
+   c.fillStyle=g;c.beginPath();c.moveTo(cx,cy-r);c.lineTo(cx+r,cy);c.lineTo(cx,cy+r);c.lineTo(cx-r,cy);c.closePath();c.fill()}
+  /* 車縫線與釘扣 */
+  c.strokeStyle=bump?'#111':'rgba(150,156,166,.55)';c.lineWidth=bump?5:2;if(!bump)c.setLineDash([7,5]);
+  for(let k=-n;k<=n*2;k++){c.beginPath();c.moveTo(k*cell,0);c.lineTo(k*cell+S,S);c.stroke();c.beginPath();c.moveTo(k*cell+S,0);c.lineTo(k*cell,S);c.stroke()}
+  c.setLineDash([]);
+  /* 布料細紋 */
+  for(let i=0;i<26000;i++){const v=Math.random();c.fillStyle=bump?`rgba(${v<.5?0:255},${v<.5?0:255},${v<.5?0:255},.07)`:`rgba(${v<.5?120:255},${v<.5?125:255},${v<.5?135:255},.05)`;c.fillRect(Math.random()*S,Math.random()*S,1.5,1.5)}};
+ return{map:canvasTex(S,S,c=>draw(c,false),rep),bump:canvasTex(S,S,c=>draw(c,true),rep)}}
+function knitPair(){const W=1024,H=256,n=4;
+ const draw=(c,bump)=>{c.fillStyle=bump?'#808080':'#636973';c.fillRect(0,0,W,H);
+  for(let i=0;i<n;i++){const y0=i*H/n,g=c.createLinearGradient(0,y0,0,y0+H/n);
+   if(bump){g.addColorStop(0,'#101010');g.addColorStop(.18,'#d8d8d8');g.addColorStop(.5,'#ffffff');g.addColorStop(.82,'#d8d8d8');g.addColorStop(1,'#101010')}
+   else{g.addColorStop(0,'rgba(0,0,0,.34)');g.addColorStop(.2,'rgba(255,255,255,.06)');g.addColorStop(.5,'rgba(255,255,255,.12)');g.addColorStop(.85,'rgba(0,0,0,.08)');g.addColorStop(1,'rgba(0,0,0,.34)')}
+   c.fillStyle=g;c.fillRect(0,y0,W,H/n)}
+  /* 針織紋：細小的人字斜線 */
+  c.lineWidth=1;for(let y=0;y<H;y+=4)for(let x=(y/4%2)*3;x<W;x+=6){c.strokeStyle=bump?(Math.random()<.5?'rgba(255,255,255,.22)':'rgba(0,0,0,.22)'):(Math.random()<.5?'rgba(255,255,255,.07)':'rgba(0,0,0,.1)');c.beginPath();c.moveTo(x,y);c.lineTo(x+3,y+4);c.stroke()}};
+ const a=canvasTex(W,H,c=>draw(c,false)),b=canvasTex(W,H,c=>draw(c,true));
+ for(const t of[a,b]){t.wrapS=THREE.RepeatWrapping;t.repeat.set(2,1)}return{map:a,bump:b}}
+const fuzzTex=()=>{const t=canvasTex(256,256,(c,w)=>{c.fillStyle='#808080';c.fillRect(0,0,w,w);for(let i=0;i<9000;i++){const v=Math.random()*255|0;c.strokeStyle=`rgba(${v},${v},${v},.5)`;c.lineWidth=1;const x=Math.random()*w,y=Math.random()*w,a=Math.random()*6.3;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*3,y+Math.sin(a)*3);c.stroke()}},[10,10]);return t};
+/* 柔光攝影棚：給材質一點真實的環境反光 */
+function studioEnv(renderer){const sc=new THREE.Scene();
+ sc.add(new THREE.Mesh(new THREE.SphereGeometry(20,32,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,map:canvasTex(16,256,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#f3ead9');g.addColorStop(.55,'#d9cfbd');g.addColorStop(1,'#8f8676');c.fillStyle=g;c.fillRect(0,0,w,h)})})));
+ const box=(x,y,z,w,h,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i,i*.96),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);sc.add(m)};
+ box(-8,9,6,9,6,6);box(9,5,-4,6,8,3);box(0,12,-6,10,4,4);
+ const pm=new THREE.PMREMGenerator(renderer);const t=pm.fromScene(sc,.03).texture;pm.dispose();return t}
+
 /* ── 海洋之星（照實際外觀：白色菱格枕頂＋黑色滾邊、灰色針織側邊、金色 OCEAN STAR）── */
 const L=2.5,W=2.0;
 const LAY=[{id:'aps',h:.02},{id:'spring',h:.19},{id:'mini',h:.07},{id:'memory',h:.04},{id:'latex',h:.04},{id:'tencel',h:.04}];
@@ -49,7 +83,7 @@ function makeOceanStar(){
  const bed=new THREE.Group(),layers=[],fx={};let y=0;
  for(const Ly of LAY){const g=new THREE.Group(),h=Ly.h,id=Ly.id;
   if(id==='aps')g.add(slab(L,h,W,new THREE.MeshStandardMaterial({map:gridTex('#3A4050','#2A2F3B',[8,6]),roughness:.95}),.01));
-  else if(id==='tencel')g.add(slab(L-.02,h,W-.02,new THREE.MeshPhysicalMaterial({map:quiltTex([3,2.4]),roughness:.9,sheen:.6,sheenColor:new THREE.Color('#fff')}),.03));
+  else if(id==='tencel'){const qp=quiltPair([2,1.6]);g.add(slab(L-.02,h,W-.02,new THREE.MeshPhysicalMaterial({map:qp.map,bumpMap:qp.bump,bumpScale:5,roughness:.92,sheen:.7,sheenColor:new THREE.Color('#fff'),sheenRoughness:.6}),.03))}
   else if(id==='latex')g.add(slab(L-.04,h,W-.04,new THREE.MeshStandardMaterial({map:dotsTex('#F3E3C3','#D8C29B',[6,5]),roughness:.85}),.03));
   else if(id==='memory')g.add(slab(L-.04,h,W-.04,new THREE.MeshPhysicalMaterial({color:'#C9DCEA',roughness:.55,clearcoat:.3}),.03));
   else{const mini=id==='mini',r=mini?.045:.075,iw=L-.2,id2=W-.2,cols=Math.floor(iw/(r*2.15)),rows=Math.floor(id2/(r*2.15));
@@ -62,14 +96,14 @@ function makeOceanStar(){
   g.userData={id,base:y,h};bed.add(g);layers.push(g);y+=h}
  /* 外布：下半部灰色針織、上半部白色枕頂 */
  const shellM=[];const T=(m)=>{m.transparent=true;shellM.push(m);return m};
- const knit=knitTex();
- const body=new THREE.Mesh(rbox(L+.02,BODY_H+.004,W+.02,.045,8,3,8),T(new THREE.MeshStandardMaterial({map:knit,roughness:.92})));body.position.y=BODY_H/2;body.castShadow=body.receiveShadow=true;bed.add(body);
+ const kp=knitPair();
+ const body=new THREE.Mesh(rbox(L+.02,BODY_H+.004,W+.02,.05,16,4,16),T(new THREE.MeshPhysicalMaterial({map:kp.map,bumpMap:kp.bump,bumpScale:2.6,roughness:.97,sheen:.12,sheenColor:new THREE.Color('#aab4c4'),sheenRoughness:.7})));body.position.y=BODY_H/2;body.castShadow=body.receiveShadow=true;bed.add(body);
  const dt=decalTex();document.fonts&&document.fonts.ready.then(()=>{const n=decalTex();dt.image=n.image;dt.needsUpdate=true});
  for(const s of[1,-1]){const d=new THREE.Mesh(new THREE.PlaneGeometry(L*.97,BODY_H*.92),T(new THREE.MeshStandardMaterial({map:dt,roughness:.9,transparent:true,polygonOffset:true,polygonOffsetFactor:-2})));
   d.position.set(0,BODY_H/2,s*(W/2+.012));if(s<0)d.rotation.y=Math.PI;bed.add(d)}
- const sw=sideWhite(),q=quiltTex([3,2.4]);
- const sideM=T(new THREE.MeshPhysicalMaterial({map:sw,roughness:.9,sheen:.5,sheenColor:new THREE.Color('#fff')})),topM=T(new THREE.MeshPhysicalMaterial({map:q,roughness:.92,sheen:.7,sheenColor:new THREE.Color('#fff')}));
- const top=new THREE.Mesh(rbox(L+.01,TOP_H,W+.01,.05,8,3,8),[sideM,sideM,topM,sideM,sideM,sideM]);top.position.y=BODY_H+TOP_H/2;top.castShadow=top.receiveShadow=true;bed.add(top);
+ const sw=sideWhite(),qp2=quiltPair([2,1.6]);
+ const sideM=T(new THREE.MeshPhysicalMaterial({map:sw,roughness:.9,sheen:.5,sheenColor:new THREE.Color('#fff')})),topM=T(new THREE.MeshPhysicalMaterial({map:qp2.map,bumpMap:qp2.bump,bumpScale:6,roughness:.93,sheen:.8,sheenColor:new THREE.Color('#fff'),sheenRoughness:.55}));
+ const top=new THREE.Mesh(rbox(L+.01,TOP_H,W+.01,.055,16,4,16),[sideM,sideM,topM,sideM,sideM,sideM]);top.position.y=BODY_H+TOP_H/2;top.castShadow=top.receiveShadow=true;bed.add(top);
  const p1=piping(BED_H-.004,.006),p2=piping(BODY_H+.004,.006);shellM.push(p1.material,p2.material);bed.add(p1,p2);
  return{bed,layers,fx,shellM}}
 
@@ -78,8 +112,8 @@ class StoryScene{
  constructor(host,opt={}){
   this.host=host;this.opt=opt;this.t=0;this.sp=0;this.tsp=0;this.mouse={x:0,y:0,tx:0,ty:0};this.wake=-9;this.visible=true;
   const lo=lowEnd();
-  const R=this.renderer=new THREE.WebGLRenderer({antialias:!lo,powerPreference:'high-performance'});
-  R.setPixelRatio(Math.min(devicePixelRatio,lo?1.25:1.75));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+  const R=this.renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+  R.setPixelRatio(Math.min(devicePixelRatio,lo?1.5:2));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
   R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(R.domElement);
   const S=this.scene=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(34,1,.1,200);
   /* 天空：夜 → 攝影棚米白 */
@@ -89,14 +123,14 @@ class StoryScene{
   const n=lo?500:1000,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,e=Math.random()*.9+.06,r=80;pos[i*3]=Math.cos(a)*Math.cos(e)*r;pos[i*3+1]=Math.sin(e)*r;pos[i*3+2]=Math.sin(a)*Math.cos(e)*r}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pos,3));
   this.stars=new THREE.Points(sg,new THREE.PointsMaterial({color:'#FFF4DC',size:.22,transparent:true,opacity:.9,fog:false,depthWrite:false}));S.add(this.stars);
-  const seg=lo?64:110,sea=new THREE.PlaneGeometry(90,90,seg,seg);sea.rotateX(-Math.PI/2);this.seaBase=sea.attributes.position.array.slice();
-  this.seaMat=new THREE.MeshStandardMaterial({color:'#1F3E66',roughness:.32,metalness:.15,flatShading:true,transparent:true});
+  const seg=lo?90:150,sea=new THREE.PlaneGeometry(90,90,seg,seg);sea.rotateX(-Math.PI/2);this.seaBase=sea.attributes.position.array.slice();
+  this.seaMat=new THREE.MeshPhysicalMaterial({color:'#1B3A63',roughness:.24,metalness:.12,clearcoat:.5,clearcoatRoughness:.25,transparent:true});
   this.sea=new THREE.Mesh(sea,this.seaMat);this.sea.receiveShadow=true;S.add(this.sea);
-  this.floor=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:0}));this.floor.rotation.x=-Math.PI/2;this.floor.receiveShadow=true;S.add(this.floor);
+  this.floor=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:0,depthWrite:false}));this.floor.rotation.x=-Math.PI/2;this.floor.receiveShadow=true;S.add(this.floor);
   /* 燈光 */
   this.hemi=new THREE.HemisphereLight('#8FB0DD','#1A2740',.9);S.add(this.hemi);
   this.key=new THREE.DirectionalLight('#FFE8C4',2.2);this.key.castShadow=true;const sh=this.key.shadow;sh.mapSize.set(lo?1024:2048,lo?1024:2048);
-  Object.assign(sh.camera,{left:-4,right:4,top:4,bottom:-4});sh.bias=-.0006;sh.normalBias=.03;S.add(this.key);S.add(this.key.target);
+  Object.assign(sh.camera,{left:-4,right:4,top:4,bottom:-4});sh.bias=-.0005;sh.normalBias=.025;sh.radius=6;S.add(this.key);S.add(this.key.target);
   this.rim=new THREE.DirectionalLight('#9CC7F0',1.1);this.rim.position.set(5,3,6);S.add(this.rim);
   this.lamp=new THREE.PointLight('#FFD79A',6,6,1.6);this.lamp.position.set(.9,1.7,.9);S.add(this.lamp);
   /* 床墊 */
@@ -116,6 +150,15 @@ class StoryScene{
   this.birds=[];const bm=new THREE.MeshBasicMaterial({color:'#0E1830',side:THREE.DoubleSide,fog:false,transparent:true,opacity:.8});this.birdMat=bm;
   for(let i=0;i<5;i++){const b=new THREE.Group();for(const s of[1,-1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(.7,.12),bm);w.position.x=s*.35;w.userData.s=s;b.add(w)}
    b.userData={r:14+i*3,sp:.04+Math.random()*.03,ph:Math.random()*6,y:6+Math.random()*4};S.add(b);this.birds.push(b)}
+
+  /* 環境反光＋床墊落地的柔影＋小鷗的絨毛感 */
+  this.envMats=[];try{const env=studioEnv(R),fz=fuzzTex(),seen=new Set();
+   const add=(m,k)=>{if(!m||seen.has(m)||!('envMapIntensity' in m))return;seen.add(m);m.envMap=env;m.userData.ek=k;this.envMats.push(m);m.needsUpdate=true};
+   this.raft.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>add(m,.55))});
+   this.gull.root.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m&&m.isMeshPhysicalMaterial&&m.sheen>0&&!m.bumpMap){m.bumpMap=fz;m.bumpScale=1.6;m.sheen=1;m.sheenRoughness=.75;m.roughness=.96}add(m,m&&m.roughness<.3?1.2:.45)});
+   add(this.seaMat,.9)}catch(e){}
+  this.contact=new THREE.Mesh(new THREE.PlaneGeometry(L*1.42,W*1.5),new THREE.MeshBasicMaterial({map:canvasTex(256,256,(c,w)=>{const g=c.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);g.addColorStop(0,'rgba(45,32,15,.95)');g.addColorStop(.62,'rgba(45,32,15,.8)');g.addColorStop(.8,'rgba(45,32,15,.3)');g.addColorStop(1,'rgba(45,32,15,0)');c.fillStyle=g;c.fillRect(0,0,w,w)}),transparent:true,depthWrite:false,opacity:0}));
+  this.contact.rotation.x=-Math.PI/2;this.contact.position.y=.012;this.contact.renderOrder=2;this.raft.add(this.contact);
   /* 認證標章 */
   this.badges=(opt.badges||[]).map((src,i)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:badgeTex(src),transparent:true,depthWrite:false}));s.userData.i=i;S.add(s);return s});
   /* 全無毒：葉子＋光暈 */
@@ -134,7 +177,7 @@ class StoryScene{
  }
  setProgress(p){this.tsp=clamp(p)}
  resize(){const w=this.host.clientWidth,h=this.host.clientHeight;if(!w||!h)return;this.renderer.setSize(w,h,false);this.cam.aspect=w/h;this.narrow=w/h<.9;this.cam.fov=this.narrow?46:34;this.cam.updateProjectionMatrix()}
- wave(x,z,t){return Math.sin(x*.45+t*.9)*.16+Math.sin(z*.6+t*1.3)*.12+Math.sin((x+z)*.9+t*1.7)*.05}
+ wave(x,z,t){return Math.sin(x*.45+t*.9)*.15+Math.sin(z*.6+t*1.3)*.11+Math.sin((x+z)*.9+t*1.7)*.05+Math.sin(x*1.9-z*1.3+t*2.3)*.022+Math.sin(x*2.7+z*3.1+t*2.9)*.012}
  /* 各分層標籤的螢幕座標（舒適章節用）*/
  anchors(){const out=[],r=this.host.getBoundingClientRect(),v=this._v;
   for(const g of this.layers){v.set(L/2,g.userData.h/2,W/2);g.localToWorld(v);v.project(this.cam);out.push({id:g.userData.id,x:(v.x*.5+.5)*r.width,y:(-v.y*.5+.5)*r.height})}return out}
@@ -148,7 +191,7 @@ class StoryScene{
   for(let i=0;i<3;i++)this.sky.material.uniforms[['a','b','c'][i]].value.copy(this.skyN[i]).lerp(this.skyS[i],st);
   this.scene.fog.color.copy(this.skyN[1]).lerp(this.skyS[2],st);this.scene.fog.near=18+st*20;this.scene.fog.far=60+st*60;
   this.stars.material.opacity=.9*(1-st*1.6);this.moon.material.opacity=1-st;this.birdMat.opacity=.8*(1-st);
-  this.floor.material.opacity=.16*st;
+  this.floor.material.opacity=.2*st;this.contact.material.opacity=st*.5;this.envMats.forEach(m=>{m.envMapIntensity=m.userData.ek*(m===this.seaMat?.1:mix(.1,1,st))});
   this.hemi.color.set('#8FB0DD').lerp(new THREE.Color('#FFFFFF'),st);this.hemi.groundColor.set('#1A2740').lerp(new THREE.Color('#E6D6BE'),st);this.hemi.intensity=.9+st*.9;
   this.key.color.set('#FFE8C4').lerp(new THREE.Color('#FFF6EA'),st);this.key.intensity=2.2+st*.4;this.key.position.set(mix(-6,3,st),mix(8,7,st),mix(-4,5,st));
   this.rim.intensity=1.1*(1-st)+.5*st;this.lamp.intensity=6*(1-st);this.renderer.toneMappingExposure=1.05-st*.05;

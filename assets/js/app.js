@@ -243,7 +243,22 @@ pages.home.after=()=>{
    let cur='hero';CH.forEach(c=>{const on=sp>=c.a-.015&&sp<=c.b+.015;if(sp>=c.a-.06)cur=c.id;const el=panels.find(x=>x.dataset.ch===c.id);el&&el.classList.toggle('on',on)});
    nav.forEach(b=>b.classList.toggle('on',b.dataset.go===cur));
    if(sec.getBoundingClientRect().bottom>80){const night=sp<.15;hdr.classList.toggle('dark',night);hdr.classList.toggle('solid',!night&&scrollY>10)}};
-  onScroll(upd);upd()}
+  onScroll(upd);upd();
+  /* 觸控裝置：一滑一段。每滑一次到下一章，最後一章之後才回到一般捲動 */
+  if(matchMedia('(pointer:coarse)').matches){
+   const STOPS=[0,.32,.52,.68,.83,.97],last=STOPS.length-1;let anim=false,ty=null,idle=0;
+   const topOf=k=>k?sec.offsetTop+k*(sec.offsetHeight-innerHeight):0;
+   const pinned=()=>{const r=sec.getBoundingClientRect();return r.top<=80&&r.bottom>=innerHeight-2};
+   const near=()=>{const sp=spOf();let b=0;STOPS.forEach((v,i)=>{if(Math.abs(v-sp)<Math.abs(STOPS[b]-sp))b=i});return b};
+   const glide=(to,ms)=>{anim=true;const from=scrollY,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;scrollTo(0,from+(to-from)*e);if(k<1)requestAnimationFrame(f);else setTimeout(()=>anim=false,120)})(t0)};
+   const free=dy=>near()===last&&dy>0&&spOf()>=STOPS[last]-.02; /* 最後一章往下：放行 */
+   const ts=e=>{ty=pinned()&&!e.target.closest('a,button,input')?e.touches[0].clientY:null};
+   const tm=e=>{if(anim){e.cancelable&&e.preventDefault();return}if(ty==null)return;if(free(ty-e.touches[0].clientY)){ty=null;return}e.cancelable&&e.preventDefault()};
+   const te=e=>{if(ty==null||anim)return;const dy=ty-e.changedTouches[0].clientY;ty=null;if(Math.abs(dy)<30)return;
+    const sp=spOf();let j=near()+(dy>0?1:-1);if(dy<0&&sp>STOPS[last]+.01)j=last;if(j<0||j>last)return;glide(topOf(STOPS[j]),j===1&&dy>0?1900:1300)};
+   const sc=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(anim||ty!=null||!pinned())return;const sp=spOf();if(sp>STOPS[last]+.004)return;const v=STOPS[near()];if(Math.abs(v-sp)>.004)glide(topOf(v),700)},160)};
+   sec.addEventListener('touchstart',ts,{passive:true});sec.addEventListener('touchmove',tm,{passive:false});sec.addEventListener('touchend',te,{passive:true});addEventListener('scroll',sc,{passive:true});
+   cleanups.push(()=>removeEventListener('scroll',sc))}}
  else sec.classList.add('static');
  /* 商品篩選 */
  $$('#homeChips .chip').forEach(c=>c.onclick=()=>{$$('#homeChips .chip').forEach(x=>x.classList.toggle('on',x===c));const t=c.dataset.t;
@@ -255,8 +270,8 @@ function twoFeel(host){const N=18;
  host.innerHTML=`<svg viewBox="0 0 600 300"><defs><linearGradient id="tf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#EEF3F7"/></linearGradient></defs>
   <g id="tfL"></g><g id="tfR"></g><rect x="20" y="250" width="560" height="14" rx="5" fill="#2E3443"/><line x1="300" y1="70" x2="300" y2="262" stroke="#1D2738" stroke-dasharray="4 6" opacity=".35"/>
   <text x="150" y="292" text-anchor="middle" font-size="14" fill="#47536A" letter-spacing="3">左側</text><text x="450" y="292" text-anchor="middle" font-size="14" fill="#47536A" letter-spacing="3">右側</text></svg>
-  <div class="sliders"><div class="sl"><label>左側 <b id="tfLv"></b></label><input type="range" min="1" max="5" value="2" id="tfLs"></div><div class="sl"><label>右側 <b id="tfRv"></b></label><input type="range" min="1" max="5" value="4" id="tfRs"></div></div>`;
- const names=['','很軟','偏軟','適中','偏硬','很硬'];let cur={L:2,R:4},tgt={L:2,R:4};
+  <div class="sliders"><div class="sl"><label>左側 <b id="tfLv"></b></label><input type="range" min="0" max="100" value="0" id="tfLs"><div class="ends"><span>偏軟</span><span>偏硬</span></div></div><div class="sl"><label>右側 <b id="tfRv"></b></label><input type="range" min="0" max="100" value="100" id="tfRs"><div class="ends"><span>偏軟</span><span>偏硬</span></div></div></div>`;
+ const F=[1.6,4.6],names=['偏軟','偏硬'];let cur={L:F[0],R:F[1]},tgt={L:F[0],R:F[1]};
  function side(g,x0,f,t){const sink=(6-f)*9;let s='';
   for(let i=0;i<9;i++){const x=x0+18+i*30,d=Math.exp(-Math.pow((i-4)/2.4,2))*sink,h=110-d;s+=`<rect x="${x}" y="${250-h}" width="22" height="${h}" rx="9" fill="#F2F2EE" stroke="#B9C2CC"/>`;
    for(let k=1;k<5;k++)s+=`<line x1="${x+2}" x2="${x+20}" y1="${250-h*k/5}" y2="${250-h*k/5+4}" stroke="#C6CDD6"/>`}
@@ -265,7 +280,10 @@ function twoFeel(host){const N=18;
   const by=top(4)-30;s+=`<ellipse cx="${x0+150}" cy="${by-20+Math.sin(t*2+x0)*1.5}" rx="100" ry="${22}" fill="#BFE1F2" opacity=".9"/><circle cx="${x0+48}" cy="${by-30+Math.sin(t*2+x0)*1.5}" r="22" fill="#FFF7EA" stroke="#9DB4CB"/>`;
   g.innerHTML=s}
  const Ls=$('#tfLs',host),Rs=$('#tfRs',host);
- const upd=()=>{tgt.L=+Ls.value;tgt.R=+Rs.value;$('#tfLv',host).textContent=names[tgt.L];$('#tfRv',host).textContent=names[tgt.R]};Ls.oninput=Rs.oninput=upd;upd();
+ const upd=()=>{const l=+Ls.value>=50?1:0,r=+Rs.value>=50?1:0;tgt.L=F[l];tgt.R=F[r];$('#tfLv',host).textContent=names[l];$('#tfRv',host).textContent=names[r]};
+ /* 只有兩段：放開後滑桿自己滑到最近的那一端 */
+ const snap=el=>{const to=+el.value>=50?100:0,from=+el.value,t0=performance.now();cancelAnimationFrame(el._a);(function f(t){const k=Math.min(1,(t-t0)/420),e=1-Math.pow(1-k,3);el.value=from+(to-from)*e;if(k<1)el._a=requestAnimationFrame(f)})(t0);upd()};
+ [Ls,Rs].forEach(el=>{el.oninput=()=>{cancelAnimationFrame(el._a);upd()};el.onchange=()=>snap(el);el.addEventListener('pointerup',()=>snap(el));el.addEventListener('touchend',()=>snap(el),{passive:true})});upd();
  let alive=true;cleanups.push(()=>alive=false);
  (function f(t){if(!alive)return;cur.L+=(tgt.L-cur.L)*.1;cur.R+=(tgt.R-cur.R)*.1;side($('#tfL',host),0,cur.L,t/1000);side($('#tfR',host),300,cur.R,t/1000);requestAnimationFrame(f)})(0)}
 function film(el){if(!el)return;const v=$('video',el);el.onclick=()=>{if(v.paused){v.play();el.classList.add('playing');el.dataset.cur='暫停'}else{v.pause();el.classList.remove('playing');el.dataset.cur='播放'}};v.onended=()=>el.classList.remove('playing')}
@@ -307,7 +325,7 @@ pages.product=(q,id)=>{const p=db.product(id);if(!p||!p.active)return pages.notf
   <div class="price"><span id="price"></span><small>含專人配送安置</small></div><div class="small">示意價格・正式售價以門市公告為準</div>
   <div class="opt"><label>尺寸 <a class="link small" href="#/size">尺寸指南</a></label><div class="opts" id="sizes">${p.sizes.map((s,i)=>`<button class="optb ${i?'':'on'}" data-s="${s.id}"><b>${s.name}</b><span>${s.dim}</span></button>`).join('')}<button class="optb" data-s="custom"><b>訂製尺寸</b><span>任意尺寸</span></button></div>
    <div class="custom" id="custom"><input class="field" id="cw" type="number" min="60" max="220" placeholder="寬 cm"><span>×</span><input class="field" id="cl" type="number" min="150" max="230" placeholder="長 cm"><span class="small">訂製品確認後無法取消或退款</span></div></div>
-  ${p.twofeel?`<div class="opt" id="twof"><label>左右軟硬（雙人尺寸可分開選）<span></span></label><div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><div class="small">左側</div><div class="firm" data-side="L">${['偏軟','適中','偏硬'].map((x,i)=>`<button class="${i===1?'on':''}">${x}</button>`).join('')}</div></div><div><div class="small">右側</div><div class="firm" data-side="R">${['偏軟','適中','偏硬'].map((x,i)=>`<button class="${i===1?'on':''}">${x}</button>`).join('')}</div></div></div></div>`:
+  ${p.twofeel?`<div class="opt" id="twof"><label>左右軟硬（雙人尺寸可分開選）<span></span></label><div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><div class="small">左側</div><div class="firm" data-side="L">${['偏軟','偏硬'].map((x,i)=>`<button class="${i===0?'on':''}">${x}</button>`).join('')}</div></div><div><div class="small">右側</div><div class="firm" data-side="R">${['偏軟','偏硬'].map((x,i)=>`<button class="${i===1?'on':''}">${x}</button>`).join('')}</div></div></div></div>`:
    `<div class="opt"><label>躺感 <span>${firmTxt}</span></label><div style="display:flex;gap:4px">${[1,2,3,4,5].map(i=>`<i style="flex:1;height:6px;border-radius:3px;background:${i<=firm?'var(--blue)':'var(--line)'}"></i>`).join('')}</div><div class="small" style="display:flex;justify-content:space-between;margin-top:6px"><span>軟</span><span>硬</span></div></div>`}
   <div class="buy"><div class="qty"><button id="qm">−</button><span id="qv">1</span><button id="qp">+</button></div><button class="btn btn-dark" id="add" data-cur="加入">加入購物車</button><button class="ic" data-fav="${p.id}" aria-label="收藏" style="border:1px solid var(--line);width:52px;height:52px">${I.heart}</button></div>
   <a class="btn btn-line" href="#/book" style="width:100%;margin-top:10px">先到門市試躺</a>
@@ -317,7 +335,7 @@ pages.product=(q,id)=>{const p=db.product(id);if(!p||!p.active)return pages.notf
  </div></section>
  <section class="wrap"><div class="points">${p.points.map(([a,b])=>`<div class="rv"><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join('')}</div></section>
  <section class="sec"><div class="wrap"><div class="sec-head"><div><span class="eyebrow">You may also like</span><h2 class="h2">其他床墊</h2></div></div><div class="rail">${db.products().filter(x=>x.id!==p.id).slice(0,6).map(card).join('')}</div></div></section>${footer()}`};
-pages.product.after=(q,id)=>{const p=db.product(id);if(!p)return;let size=p.sizes[0].id,qty=1,i=0,firm={L:'適中',R:'適中'};const stage=$('#stage');
+pages.product.after=(q,id)=>{const p=db.product(id);if(!p)return;let size=p.sizes[0].id,qty=1,i=0,firm={L:'偏軟',R:'偏硬'};const stage=$('#stage');
  const imgs=$$('img',stage),th=$$('#thumbs button');const go=n=>{i=n;imgs.forEach((x,k)=>x.classList.toggle('on',k===i));th.forEach((x,k)=>x.classList.toggle('on',k===i))};
  th.forEach(b=>b.onclick=()=>{set3d(false);go(+b.dataset.i)});
  let ls=null;const set3d=on=>{stage.classList.toggle('is3d',on);$$('.mode button',stage).forEach(b=>b.classList.toggle('on',(b.dataset.m==='3d')===on));

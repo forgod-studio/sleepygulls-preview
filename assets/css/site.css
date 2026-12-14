@@ -611,3 +611,6 @@ textarea.field{height:auto;padding:12px 14px;min-height:110px;resize:vertical}
  .st-nav{display:none}
  .st-outro{align-items:flex-end;padding-bottom:40px}.slogan-big{font-size:38px;margin:8px 0 18px}
 }
+
+.sl .ends{display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;letter-spacing:.14em;color:var(--mute)}
+@media (pointer:coarse){.st-stick{touch-action:pan-y}.st-hero .down:before{content:""}}

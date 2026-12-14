@@ -6,7 +6,7 @@
 'use strict';
 const lerp=(a,b,k)=>a+(b-a)*k, clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const smooth=x=>x*x*(3-2*x);
-const lowEnd=()=>(navigator.hardwareConcurrency||4)<=4||Math.min(innerWidth,innerHeight)<500;
+const lowEnd=()=>(navigator.hardwareConcurrency||4)<4;
 
 function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
@@ -157,7 +157,7 @@ const LAYER_INFO={
 class LayerScene{
  constructor(host,layers,opt={}){
   this.host=host;this.layers=layers;this.opt=opt;this.p=opt.p??0;this.tp=this.p;this.rot={y:-.6,x:.42,ty:-.6,tx:.42};this.t=0;this.visible=true;this.auto=opt.auto??false;
-  const R=this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,lowEnd()?1.25:2));
+  const R=this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,lowEnd()?1.5:2));
   R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(R.domElement);
   const S=this.scene=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(30,1,.1,100);
   S.add(new THREE.HemisphereLight('#ffffff','#E9D9C2',1.6));
