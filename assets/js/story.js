@@ -165,7 +165,7 @@ class StoryScene{
   this.fx.spring.emissiveIntensity=xr*(.45+.2*Math.sin(t*3));this.fx.edge.emissiveIntensity=xr*(.9+.3*Math.sin(t*3+1.5));this.fx.mini.emissiveIntensity=0;
   /* 認證標章：從床墊飛出排成弧形 */
   const bk=kf(sp,[[.24,0],[.32,1],[.39,1],[.44,0]]),nb=this.badges.length;
-  this.badges.forEach((s,i)=>{const k=sm(bk*1.6-i*.15),a=Math.PI*(.9-.8*i/Math.max(1,nb-1)),R=N?1.15:1.65,y0=N?1.05:1.05;
+  this.badges.forEach((s,i)=>{const k=sm(bk*1.6-i*.15),a=Math.PI*(.76-.52*i/Math.max(1,nb-1)),R=N?1.15:1.65,y0=N?1.05:1.05;
    s.position.set(mix(0,Math.cos(a)*R,k),mix(.25,y0+Math.sin(a)*(N?.75:.85),k)+Math.sin(t*1.5+i)*.04*k,mix(0,.45,k));const sc=(N?.6:.78)*k;s.scale.set(sc,sc,1);s.material.opacity=k;s.visible=k>.01});
   /* 全無毒：葉子升起 */
   const lk=kf(sp,[[.76,0],[.8,1],[.87,1],[.91,0]]);this.halo.material.opacity=lk*.8;

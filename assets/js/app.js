@@ -38,9 +38,7 @@ const FAQ=[
 const CERTS=[
  {k:'reach',img:D.img['c-reach'],n:'REACH',s:'歐盟化學品法規',d:'我們嚴格把關每一塊泡棉、每一層布料、每一分膠黏劑，讓它們都通過 REACH 要求，不含歐盟列管的高風險化學物質（SVHC）。'},
  {k:'greenfirst',img:D.img['c-greenfirst'],n:'GREENFIRST®',s:'法國防螨認證',d:'專門針對天然防螨處理的環保認證。使用天然植物萃取物，有效驅趕塵蟎，無化學藥劑殘留，經歐盟 REACH 法規測試。'},
- {k:'certipur',img:D.img['c-certipur'],n:'CertiPUR-US®',s:'美國泡棉認證',d:'針對聚氨酯泡棉進行測試：無臭氧破壞物質、不含重金屬、無甲醛、無鄰苯二甲酸酯、低 VOC 排放、不含 TDCPP 與 PBDEs 等阻燃劑。'},
- {k:'tencel',img:D.img['c-tencel'],n:'TENCEL™',s:'天絲表布',d:'來自永續管理木材的再生纖維素纖維。細緻親膚、吸濕排汗、天然抗菌抑異味；生產溶劑可回收超過 99%。'},
- {k:'greenmark',img:D.img['c-greenmark'],n:'環保標章',s:'台灣 Green Mark',d:'由台灣綠色工廠製造。節能減碳、低污染、可回收、無毒低害、環境友善製程。'}];
+ {k:'tencel',img:D.img['c-tencel'],n:'TENCEL™',s:'天絲表布',d:'來自永續管理木材的再生纖維素纖維。細緻親膚、吸濕排汗、天然抗菌抑異味；生產溶劑可回收超過 99%。'}];
 const VALUES=[['舒適耐用','四十年製床經驗的工廠，從彈簧、泡棉到車縫，每一處細節皆為極致睡眠而生。','<path class="dr" d="M10 60h66M14 60V34h58v26M20 34v-8h18v8M48 34v-8h18v8"/><path class="dr" d="M14 70v6M72 70v6"/>'],
  ['全無毒健康','每一層看不見的細節，都是鷗鷗睏對無毒環境的堅定選擇。泡棉、布料、膠黏劑皆依 REACH 把關。','<path class="dr" d="M43 12c18 10 26 26 18 42-6 12-22 16-32 6C17 48 22 26 43 12z"/><path class="dr" d="M30 64c6-14 14-26 26-36"/>'],
  ['服務專業','下單後專人致電確認、專人配送並安置到您指定的位置；購買後享舊床墊同等物值免費搬運至一樓。','<circle class="dr" cx="43" cy="30" r="13"/><path class="dr" d="M17 76c3-16 13-24 26-24s23 8 26 24"/>']];
@@ -154,7 +152,7 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
     <p class="down">往下滑，讓小鷗帶你認識這張床</p></div></div>
    <div class="st-panel" data-ch="certs"><div class="wrap"><div class="card">
     <span class="eyebrow">01 ・ Certified</span><h2 class="h2">安心材質，<br>經得起檢視。</h2>
-    <p>小鷗睡的這張，是鷗鷗睏的「海洋之星」。從表布、泡棉到防蟎處理，每一層用料都有國際認證把關。</p>
+    <p>小鷗睡的這張，是鷗鷗睏的「海洋之星」。從表布、用料到防蟎處理，都有國際認證把關。</p>
     <ul class="ticks">${CERTS.map(c=>`<li><b>${c.n}</b><span>${c.s}</span></li>`).join('')}</ul>
     <a class="link" href="#/certs">完整認證說明 →</a></div></div></div>
    <div class="st-panel" data-ch="comfort"><div class="wrap"><div class="card">
@@ -176,10 +174,9 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
     <span class="eyebrow">04 ・ 全無毒</span><h2 class="h2">全無毒，<br>是什麼意思？</h2>
     <p>意思是：看不見的地方，也不隨便。貼著皮膚的表布、中間的泡棉與乳膠、防蟎處理，到把它們黏在一起的膠，每一層都選經過檢驗的材料。</p>
     <ul class="ticks">
-     <li><b>泡棉</b><span>取得美國 CertiPUR-US® 認證</span></li>
      <li><b>防蟎</b><span>法國 GREENFIRST® 天然植物萃取</span></li>
      <li><b>用料</b><span>依歐盟 REACH 要求把關</span></li>
-     <li><b>工廠</b><span>台灣綠色工廠製造・環保標章</span></li></ul></div></div></div>
+     <li><b>表布</b><span>TENCEL™ 天絲，來自永續管理木材</span></li></ul></div></div></div>
    <div class="st-panel st-outro" data-ch="outro"><div class="wrap">
     <span class="eyebrow">Sleepy Gulls</span>
     <h2 class="slogan-big">鷗鷗睏，<br>侯哩侯侯啊睏。</h2>
@@ -470,9 +467,7 @@ pages.certs=()=>`<section class="page-top"><div class="wrap"><div class="crumb">
  <section class="wrap"><div class="certs">${CERTS.map((c,i)=>`<div class="cert rv rv-d${i%4}" onclick="this.classList.toggle('flip')"><div class="in"><div class="f"><img src="${c.img}" alt="${c.n}"><b>${c.n}</b><span>${c.s}</span></div><div class="b"><b>${c.n}</b>${c.d}</div></div></div>`).join('')}</div></section>
  ${[['REACH 法規','REACH 是歐盟針對化學物質安全的高標準法規，涵蓋泡棉、布料、膠水、金屬零件等所有寢具會使用到的材料。如果說國際認證是睡眠世界的「飛航標準」，那 REACH 就像是鷗鷗睏海鷗們每天遵守的航圖。',['泡棉（PU、HR、記憶膠）：避免塑化劑、甲醛、DMF、有機錫化合物等可能揮發的風險物質。','天然乳膠：遠離亞硝胺、重金屬與有害揮發物。','表布、車縫線與染整工序：不使用歐盟禁止的偶氮染料，並嚴控重金屬、甲醛與全氟化合物（PFAS）。','膠水與輔料：保持低氣味、低揮發，並提供完整 SDS 與 REACH 符合聲明。','金屬零件（獨立筒彈簧、五金）：鍍層不含六價鉻與有害重金屬。'],D.img['c-reach']],
   ['法國 GREENFIRST® 防螨認證','專門針對天然防螨處理的環保認證，確保織物、床墊等產品具備防螨效果，同時不含對人體有害的化學成分。',['天然植萃配方：使用檸檬、薰衣草、尤加利等植物萃取物驅趕塵蟎，無化學藥劑殘留。','防螨持久：對塵蟎的防護效果長達至少 30 次洗滌（適用於織品）。','無毒安全：不含殺蟲劑與有害化學物質，經歐盟 REACH 法規測試。','環保友善：通過 OEKO-TEX Standard 100 國際環保紡織品認證。'],D.img['c-greenfirst']],
-  ['CertiPUR-US® 認證','美國知名的環保泡棉認證，專門針對聚氨酯（PU）泡棉進行測試，確保無有害物質、低污染、低氣味。',['無臭氧破壞物質','不含重金屬（如鉛、汞等）','無甲醛','無鄰苯二甲酸酯（塑化劑），符合美國消費品安全委員會規範','低 VOC 排放（低於 0.5 ppm）','不含 TDCPP、PBDEs 等有害阻燃劑'],D.img['c-certipur']],
-  ['TENCEL™ 中空天絲棉','TENCEL™ 是一種嫘縈（再生纖維素纖維），主要來自永續管理的木材，透過環保封閉式製程將木漿轉化為纖維。',['極致親膚，細緻柔軟：觸感絲滑柔順，不易刺激肌膚。','吸濕排汗，透氣涼爽：吸濕力比棉高 50%，特別適合台灣潮濕氣候。','天然抗菌抑異味：濕度調節能力降低細菌孳生機率。','環保永續：生產溶劑可回收超過 99%，獲得歐盟 EU Ecolabel 環保認證。','耐用不易起毛球：多次清洗仍保持柔軟與光澤。'],D.img['c-tencel']],
-  ['台灣環保標章','台灣環保標章（Green Mark）由行政院環境保護署於 1992 年推動，促進企業生產對環境友善的產品。本產品由通過台灣政府認證的綠色工廠製造。',['節能減碳','低污染','可回收與循環利用','無毒低害','環境友善製程'],D.img['c-greenmark']]].map(([h,p,l,im],i)=>`
+  ['TENCEL™ 中空天絲棉','TENCEL™ 是一種嫘縈（再生纖維素纖維），主要來自永續管理的木材，透過環保封閉式製程將木漿轉化為纖維。',['極致親膚，細緻柔軟：觸感絲滑柔順，不易刺激肌膚。','吸濕排汗，透氣涼爽：吸濕力比棉高 50%，特別適合台灣潮濕氣候。','天然抗菌抑異味：濕度調節能力降低細菌孳生機率。','環保永續：生產溶劑可回收超過 99%，獲得歐盟 EU Ecolabel 環保認證。','耐用不易起毛球：多次清洗仍保持柔軟與光澤。'],D.img['c-tencel']]].map(([h,p,l,im],i)=>`
  <section class="sec ${i%2?'sand':''}"><div class="wrap split2"><div class="${i%2?'':''}"><span class="eyebrow rv">0${i+1}</span><h2 class="h2 split" style="margin:16px 0 20px">${h}</h2><p class="lead rv">${p}</p></div>
   <div class="rv"><img src="${im}" alt="${h}" style="width:120px;aspect-ratio:1;object-fit:contain;margin-bottom:24px;border-radius:0"><ul style="list-style:none">${l.map(x=>`<li style="padding:14px 0;border-bottom:1px solid var(--line);display:flex;gap:12px"><span style="color:var(--blue)">✓</span><span>${x}</span></li>`).join('')}</ul></div></div></section>`).join('')}${footer()}`;
 
