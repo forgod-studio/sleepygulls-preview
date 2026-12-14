@@ -144,19 +144,18 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
  return`
  <section class="pk" id="pk" data-ch="0">
   <div class="pk-stick" id="pkStick">
-   <div class="pk-img sea"><div class="bx"><img src="img/os-sea.webp?v=4" alt="海洋之星床墊漂在月光下的海面上"><video id="pkSeaV" muted loop playsinline preload="none" poster="img/os-sea.webp?v=4"></video><div class="pet" id="pkPet"><span class="pet-hint">點點小鷗</span></div></div></div>
-   <div class="pk-img studio"><canvas class="fr" id="pkOrb" width="1280" height="720" role="img" aria-label="海洋之星床墊"></canvas></div>
-   <div class="pk-img xpl"><div class="bx"><canvas class="fr" id="pkOpen" width="1280" height="720" role="img" aria-label="海洋之星床墊一層一層拆開"></canvas><i style="left:40.1%;top:13.9%;--d:0ms">1</i><i style="left:39.5%;top:23.6%;--d:90ms">2</i><i style="left:39.5%;top:28.6%;--d:180ms">3</i><i style="left:40.2%;top:38.2%;--d:270ms">4</i><i style="left:39.4%;top:52.8%;--d:360ms">5</i><i style="left:39.3%;top:68%;--d:450ms">6</i></div></div>
+   <div class="pk-img sea"><div class="bx"><img src="img/os-sea.webp?v=4" alt="床墊漂在月光下的海面上"><video id="pkSeaV" muted loop playsinline preload="none" poster="img/os-sea.webp?v=4"></video><div class="pet" id="pkPet"><span class="pet-hint">點點小鷗</span></div></div></div>
+   <div class="pk-img studio"><canvas class="fr" id="pkOrb" width="1280" height="720" role="img" aria-label="鷗鷗睏床墊"></canvas></div>
+   <div class="pk-img xpl"><div class="bx"><canvas class="fr" id="pkOpen" width="1280" height="720" role="img" aria-label="床墊一層一層拆開"></canvas><i style="left:40.1%;top:13.9%;--d:0ms">1</i><i style="left:39.5%;top:23.6%;--d:90ms">2</i><i style="left:39.5%;top:28.6%;--d:180ms">3</i><i style="left:40.2%;top:38.2%;--d:270ms">4</i><i style="left:39.4%;top:52.8%;--d:360ms">5</i><i style="left:39.3%;top:68%;--d:450ms">6</i></div></div>
    <div class="pk-p pk-hero on" data-ch="0"><span class="eyebrow">Sleepy Gulls ・ 鷗鷗睏家居</span>
     <h1>好好睡，<br>是一件<em>認真</em>的事。</h1><p class="slogan">鷗鷗睏，侯哩侯侯啊睏。</p>
-    <p class="sub"><b id="pkName"></b><span id="pkTier"></span><i id="pkTag"></i><u id="pkPrice"></u></p>
-    <div class="row"><a class="btn btn-light" id="pkBuy" href="#/shop" data-cur="選購">選購海洋之星 ${I.arrow}</a><a class="btn btn-ghost-light" href="#/shop">看其他床墊</a></div>
-    <button class="down" id="pkGo">往下滑，看這張床 ↓</button></div>
+    <ul class="pk-three"><li><b>舒適</b><span>身體被好好接住</span></li><li><b>耐用</b><span>全床十年保固*</span></li><li><b>全無毒</b><span>每一層都看得見</span></li></ul>
+    <div class="row"><a class="btn btn-light" href="#/shop" data-cur="選床">挑一張床墊 ${I.arrow}</a><a class="btn btn-ghost-light" href="#/book">預約試躺</a></div>
+    <button class="down" id="pkGo">往下滑，看我們怎麼做床 ↓</button></div>
    <div class="pk-p pk-card" data-ch="1"><div class="in" id="pkC1"></div></div>
    <div class="pk-p pk-card" data-ch="2"><div class="in" id="pkC2"></div></div>
    <div class="pk-p pk-card" data-ch="3"><div class="in" id="pkC3"></div></div>
-   <div class="pk-p pk-card" data-ch="4"><div class="in" id="pkC4"></div></div>
-   <nav class="pk-nav" id="pkNav">${['選床','舒適','耐用','全無毒','拆解'].map((n,i)=>`<button data-go="${i}"><i></i><span>${n}</span></button>`).join('')}</nav>
+   <nav class="pk-nav" id="pkNav">${['開始','舒適','耐用','全無毒'].map((n,i)=>`<button data-go="${i}"><i></i><span>${n}</span></button>`).join('')}</nav>
   </div></section>
 
  <section class="sec"><div class="wrap"><div class="manifesto">
@@ -201,16 +200,12 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
 pages.home.after=()=>{
  /* 首頁開頭：先選床墊，往下一段一段看這張床的 舒適／耐用／全無毒／拆解 */
  {const sec=$('#pk'),P=PK3().slice(0,1),its=$$('.pk-it',sec),dots=$$('#pkDots i'),nav=$$('#pkNav button'),panels=$$('.pk-p',sec),hdr=$('#hdr');
-  const LAST=4;let sel=0,ch=0,anim=false,lockT=0;
+  const LAST=3;let sel=0,ch=0,anim=false,lockT=0;
   const LC={tencel:'#FFFFFF',latex:'#FBF0CF',memory:'#D9EEF2',foam:'#EDEFF2',module:'#CFE6F6',mini:'#F3F3EE',spring:'#E6E9EE',honey:'#F1E7C8',edge:'#D8DCE2',aps:'#3A4150'};
-  const fill=()=>{const p=P[sel],LI=SG3D.LAYER_INFO,sup=p.layers.find(x=>x==='spring'||x==='honey');
-   $('#pkTier').textContent=p.line;$('#pkName').textContent=p.name;$('#pkTag').textContent=p.tagline;$('#pkPrice').innerHTML=nt(db.priceOf(p,p.sizes[0].id))+'<small> 起</small>';$('#pkBuy').href='#/product/'+p.id;
-   $('#pkC1').innerHTML=`<span class="eyebrow">01 ・ 舒適</span><h2>${esc(p.name)}，<br>為什麼躺起來舒服？</h2><ol class="pts">${p.points.slice(0,3).map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol>`;
-   $('#pkC2').innerHTML=`<span class="eyebrow">02 ・ 耐用</span><h2>用得久，<br>是做出來的。</h2><div class="ten"><b>${p.warranty}</b><span>年<br>全床保固*</span></div><ol class="pts">${[sup&&LI[sup],p.layers.includes('edge')&&LI.edge,{n:'四十年製床工廠',d:'正港台灣製造，接單後才開始製作。'}].filter(Boolean).map(x=>`<li><b>${x.n}</b><span>${x.d}</span></li>`).join('')}</ol><p class="note">*實際範圍依各床款保固條款。</p>`;
-   $('#pkC3').innerHTML=`<span class="eyebrow">03 ・ 全無毒</span><h2>全無毒，<br>是什麼意思？</h2><p>看不見的地方，也不隨便。貼著皮膚的表布、中間的用料、防蟎處理，每一層都選經過檢驗的材料。</p><ul class="cer">${CERTS.map(c=>`<li><img src="${c.img}" alt=""><b>${c.n}</b><span>${c.s}</span></li>`).join('')}</ul><a class="link" href="#/certs">完整認證說明 →</a>`;
-   const OS6=[['比利時頂級天絲表布','TENCEL™ 天絲，細緻親膚，吸濕排汗快。'],['天然純淨環保乳膠','舒適層上片：天生自帶彈性與支撐力，具天然抗菌防蟎特質。'],['釋壓舒適記憶膠','舒適層下片：與乳膠疊成同一層，貼合身形，安靜地包覆。'],['Mini 獨立筒 1.4／1.6','塔式雙層的第一層：柔軟包覆，精準支撐每一寸壓力點。'],['中鋼高碳錳鋼獨立筒 2.0','塔式雙層的第二層：彈簧較高，承擔身體主要重量；四周包 8 cm 加固環狀泡棉。'],['A.P.S 防滑透氣底布','格狀設計加強對流，止滑不位移。']];
-   const rows=p.id==='oceanstar'?OS6:p.layers.filter(x=>x!=='edge').map(id=>[LI[id].n,LI[id].d]);
-   $('#pkC4').innerHTML=`<span class="eyebrow">04 ・ 拆解</span><h2>${esc(p.name)}，<br>拆開來看。</h2><ol class="lay6">${rows.map((r,i)=>`<li style="--d:${i*90}ms"><i>${i+1}</i><div><b>${r[0]}</b><span>${r[1]}</span></div></li>`).join('')}</ol><div class="row"><a class="btn btn-dark" href="#/product/${p.id}" data-cur="選購">選購${esc(p.name)} ${I.arrow}</a><a class="btn btn-line" href="#/book">預約試躺</a></div>`};
+  const fill=()=>{
+   $('#pkC1').innerHTML=`<span class="eyebrow">01 ・ 舒適</span><h2 class="big">舒適</h2><p class="desc">躺下去的那一刻，身體被好好接住。表層柔軟包覆、下層穩穩撐起，翻身也不吵醒身邊的人。</p><ol class="pts">${[['先包覆，再支撐','天絲表布貼膚乾爽；乳膠、記憶膠等舒適層順著身形服貼，下面的獨立筒再把重量撐好。'],['一顆一顆各自出力','獨立筒每顆分開包覆、各自受力，一個人翻身，另一邊不跟著晃。'],['一張床，兩種軟硬','旗艦床款雙人尺寸可左右選不同軟硬，兩個人一起睡也不用將就。']].map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol><a class="link" href="#/shop">看看每一張床的躺感 →</a>`;
+   $('#pkC2').innerHTML=`<span class="eyebrow">02 ・ 耐用</span><h2 class="big">耐用</h2><p class="desc">床墊要陪你睡很多年。用得久，不是靠運氣，是一層一層做出來的。</p><div class="ten"><b>10</b><span>年<br>全床保固*</span></div><ol class="pts">${[['中鋼高碳錳鋼獨立筒','承擔身體主要重量，彈力足、不易塌陷。'],['8 cm 加固環狀泡棉護邊','包住床墊四周，坐在床邊也穩。'],['四十年製床工廠','正港台灣製造，接單後才開始製作。']].map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol><p class="note">*實際範圍依各床款保固條款。</p>`;
+   $('#pkC3').innerHTML=`<span class="eyebrow">03 ・ 全無毒</span><h2 class="big">全無毒</h2><p class="desc">看不見的地方，也不隨便。拆開來，每一層都經得起看。</p><ol class="lay6">${[['天絲表布','TENCEL™ 天絲，細緻親膚、吸濕排汗。'],['天然乳膠','天然彈性，具抗菌防蟎特質。'],['記憶膠','與乳膠疊成同一層舒適層，貼合身形。'],['Mini 獨立筒','第一層彈簧，柔軟包覆。'],['高碳錳鋼獨立筒','第二層彈簧，主要支撐；四周加固護邊。'],['防滑透氣底布','格狀設計加強對流，止滑不位移。']].map((r,i)=>`<li style="--d:${i*90}ms"><i>${i+1}</i><div><b>${r[0]}</b><span>${r[1]}</span></div></li>`).join('')}</ol><ul class="cer sm">${CERTS.map(c=>`<li><img src="${c.img}" alt=""><b>${c.n}</b></li>`).join('')}</ul><p class="note">圖為旗艦床款結構，各床款用料不同。<a class="link" href="#/certs">完整認證說明 →</a></p>`};
   const lay=()=>{const n=P.length;its.forEach((el,i)=>{let d=i-sel;if(d>n/2)d-=n;if(d<-n/2)d+=n;const ad=Math.abs(d);
     el.style.setProperty('--d',d);el.style.setProperty('--ad',ad);el.classList.toggle('on',d===0);el.classList.toggle('far',ad>2);el.tabIndex=ad>2?-1:0});
    dots.forEach((x,i)=>x.classList.toggle('on',i===sel))};
@@ -250,10 +245,10 @@ pages.home.after=()=>{
    const tick=now=>{raf=0;if(!cv.isConnected)return;const dt=Math.min(.25,(now-lt)/1000||.016);lt=now;const d=tg-cur,st=dt*26;if(Math.abs(d)<=st){cur=tg;draw();return}cur+=Math.sign(d)*st;draw();raf=requestAnimationFrame(tick)};
    return{load,to(f){tg=Math.max(0,Math.min(n-1,f));load();if(!raf){lt=performance.now();raf=requestAnimationFrame(tick)}},set(f){cur=tg=f;draw()}}};
   const orb=mkSeq($('#pkOrb'),'img/seq/orbit',50,'img/os-studio.webp');
-  const ORB=[0,0,24,49,49];
+  const ORB=[0,0,49,49];
   const seaV=$('#pkSeaV');let seaOn=false;const seaGo=()=>{if(seaOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;seaOn=true;seaV.src='img/os-sea.mp4';seaV.addEventListener('playing',()=>seaV.classList.add('on'),{once:true});seaV.play().catch(()=>{})};
   const opn=mkSeq($('#pkOpen'),'img/seq/open',50,'img/seq/open/000.webp');let opnAt=-1;
-  const seqSync=()=>{const c=+sec.dataset.ch||0;orb.to(ORB[c]);if(c===4&&opnAt!==4){opn.set(0);opn.to(49)}else if(c===3){opn.load()}else if(c<3){opn.set(0)}opnAt=c;if(seaOn){c===0?seaV.play().catch(()=>{}):seaV.pause()}};
+  const seqSync=()=>{const c=+sec.dataset.ch||0;orb.to(ORB[c]);if(c===3&&opnAt!==3){opn.set(0);opn.to(49)}else if(c===2){opn.load()}else if(c<2){opn.set(0)}opnAt=c;if(seaOn){c===0?seaV.play().catch(()=>{}):seaV.pause()}};
   setTimeout(()=>{if(sec.isConnected)seaGo()},600);
   new MutationObserver(seqSync).observe(sec,{attributes:true,attributeFilter:['data-ch']});
   setTimeout(()=>{if(sec.isConnected)orb.load()},1800);
@@ -593,4 +588,5 @@ const bar=$('#lbar');let pr=0;const iv=setInterval(()=>{pr=Math.min(90,pr+Math.r
 route();
 let ld=0;const done=()=>{if(ld++)return;clearInterval(iv);bar.style.width='100%';setTimeout(()=>$('#loader').classList.add('done'),350)};
 if(document.readyState==='complete')setTimeout(done,900);else{addEventListener('load',()=>setTimeout(done,600));setTimeout(done,2600)}
+window.SG_KB={FAQ,CERTS,STORE_INFO,priceOf:(p,s)=>db.priceOf(p,s)};
 })();
