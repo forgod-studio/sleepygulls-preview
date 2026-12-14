@@ -138,7 +138,7 @@ function onScroll(f){addEventListener('scroll',f,{passive:true});cleanups.push((
 
 const pages={};
 /* ── 首頁 ── */
-const CUT_SOFT={oceanstar:1,ouying:1,wave:1,surge:1};
+const CUT_SOFT={ouying:1,wave:1,surge:1};
 pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
  return`
  <section class="pk" id="pk" data-ch="0">
