@@ -761,3 +761,7 @@ textarea.field{height:auto;padding:12px 14px;min-height:110px;resize:vertical}
  .pk-hero .row{flex-wrap:nowrap;gap:8px}.pk-hero .btn{padding:12px 14px;font-size:13px;white-space:nowrap}
  .pk-hero .down{margin-top:10px}}
 @media(max-width:900px){.pk-hero{width:auto}.pk-hero .sub u{white-space:nowrap}}
+@media(max-width:900px){.pk-img.sea img{left:-66vw}}
+/* 舒適：靠近看白色舒適層與深灰層 */
+.pk[data-ch="1"] .pk-img.studio img{transform-origin:30% 62%;transform:translateX(20vw) scale(1.38)}
+@media(max-width:900px){.pk[data-ch="1"] .pk-img.studio img{transform-origin:22% 62%;transform:scale(1.5)}}
