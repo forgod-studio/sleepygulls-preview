@@ -114,7 +114,7 @@ function countUp(el){const to=+el.dataset.count,dur=1800,t0=performance.now(),b=
 /* ═════════ 共用區塊 ═════════ */
 function card(p){const g=p.gallery[0]||p.img;return`<a class="card" href="#/product/${p.id}" data-cur="查看">
  <div class="ph"><span class="tagl">${esc(p.tier)}</span><button class="fav" data-fav="${p.id}" aria-label="收藏">${I.heart}</button>
- <img class="a" src="${p.img}" alt="${esc(p.name)}" loading="lazy"><img class="b" src="${g}" alt="" loading="lazy"><span class="shine"></span>
+ <img class="a cut${CUT_SOFT[p.id]?' soft':''}" src="img/cut/${p.id}.webp" alt="${esc(p.name)}" loading="lazy"><img class="b" src="${g}" alt="" loading="lazy"><span class="shine"></span>
  <div class="quick"><span class="btn btn-sm">選尺寸・加入購物車</span></div></div>
  <div class="meta"><div><h3>${esc(p.name)}</h3><span class="en">${esc(p.en)}</span></div><span class="pr">${nt(db.priceOf(p,p.sizes[0].id))}<small>起</small></span></div>
  <div class="line">${esc(p.line)}・${p.warranty} 年保固</div></a>`}
@@ -138,54 +138,27 @@ function onScroll(f){addEventListener('scroll',f,{passive:true});cleanups.push((
 
 const pages={};
 /* ── 首頁 ── */
+const CUT_SOFT={oceanstar:1,ouying:1,wave:1,surge:1};
 pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
  return`
- <section class="story" id="story">
-  <div class="st-stick" id="stStick">
-   ${SG3D.ok?'':`<div class="fallback" style="background-image:url(${D.img.morning})"></div>`}
-   <div class="st-panel st-hero on" data-ch="hero"><div class="wrap">
-    <div class="hint" id="hint"><i></i>點一下小鷗，牠會醒來</div>
-    <span class="eyebrow">Sleepy Gulls ・ 鷗鷗睏家居</span>
-    <h1 class="split">好好睡，<br>是一件<em>認真</em>的事。</h1>
-    <p class="slogan">鷗鷗睏，侯哩侯侯啊睏。</p>
-    <div class="row"><a class="btn btn-light" href="#/shop" data-cur="選購">選購床墊 ${I.arrow}</a><a class="btn btn-ghost-light" href="#/book">預約試躺</a></div>
-    <p class="down">往下滑，讓小鷗帶你認識這張床</p></div></div>
-   <div class="st-panel" data-ch="certs"><div class="wrap"><div class="card">
-    <span class="eyebrow">01 ・ Certified</span><h2 class="h2">安心材質，<br>經得起檢視。</h2>
-    <p>小鷗睡的這張，是鷗鷗睏的「海洋之星」。從表布、用料到防蟎處理，都有國際認證把關。</p>
-    <ul class="ticks">${CERTS.map(c=>`<li><b>${c.n}</b><span>${c.s}</span></li>`).join('')}</ul>
-    <a class="link" href="#/certs">完整認證說明 →</a></div></div></div>
-   <div class="st-panel" data-ch="comfort"><div class="wrap"><div class="card">
-    <span class="eyebrow">02 ・ 舒適</span><h2 class="h2">為什麼<br>躺起來舒服？</h2>
-    <ol class="stp">
-     <li><b>先包覆</b><span>比利時天絲表布、天然乳膠、記憶膠，一層一層柔和地貼合身形。</span></li>
-     <li><b>再支撐</b><span>Mini 獨立筒＋中鋼獨立筒，塔式雙層彈簧：第一層柔軟包覆，第二層穩穩支撐。</span></li>
-     <li><b>一床兩感</b><span>同一張床，左右軟硬各自選（依適用款式），兩個人一起睡不必互相妥協。</span></li></ol>
-    <a class="link" href="#/product/oceanstar">看海洋之星 →</a></div></div></div>
-   <div class="st-panel" data-ch="durable"><div class="wrap"><div class="card">
-    <span class="eyebrow">03 ・ 耐用</span><h2 class="h2">用得久，<br>是做出來的。</h2>
-    <div class="ten"><b>10</b><span>年<br>全床保固*</span></div>
-    <ol class="stp">
-     <li><b>中鋼高碳錳鋼獨立筒</b><span>承擔身體主要重量，提供整體承托與彈力。</span></li>
-     <li><b>8 cm 加固環狀泡棉</b><span>包覆床墊四周的加固護邊。</span></li>
-     <li><b>四十年製床工廠</b><span>正港台灣製造，接單後才開始製作。</span></li></ol>
-    <p class="note">*實際範圍依各床款保固條款。</p></div></div></div>
-   <div class="st-panel" data-ch="nontoxic"><div class="wrap"><div class="card">
-    <span class="eyebrow">04 ・ 全無毒</span><h2 class="h2">全無毒，<br>是什麼意思？</h2>
-    <p>意思是：看不見的地方，也不隨便。貼著皮膚的表布、中間的泡棉與乳膠、防蟎處理，到把它們黏在一起的膠，每一層都選經過檢驗的材料。</p>
-    <ul class="ticks">
-     <li><b>防蟎</b><span>法國 GREENFIRST® 天然植物萃取</span></li>
-     <li><b>用料</b><span>依歐盟 REACH 要求把關</span></li>
-     <li><b>表布</b><span>TENCEL™ 天絲，來自永續管理木材</span></li></ul></div></div></div>
-   <div class="st-panel st-outro" data-ch="outro"><div class="wrap">
-    <span class="eyebrow">Sleepy Gulls</span>
-    <h2 class="slogan-big">鷗鷗睏，<br>侯哩侯侯啊睏。</h2>
-    <div class="row"><a class="btn btn-dark" href="#/product/oceanstar" data-cur="看看">選購海洋之星 ${I.arrow}</a><a class="btn btn-line" href="#/book">預約試躺</a></div></div></div>
-   <div class="st-lbls" id="stLbls"></div>
-   <nav class="st-nav" id="stNav">${[['hero','序幕'],['certs','認證'],['comfort','舒適'],['durable','耐用'],['nontoxic','無毒'],['outro','好眠']].map(([k,n])=>`<button data-go="${k}"><i></i><span>${n}</span></button>`).join('')}</nav>
-   <div class="st-bar"><b id="stBar"></b></div>
+ <section class="pk" id="pk" data-ch="0">
+  <div class="pk-stick" id="pkStick">
+   <div class="pk-bg"></div><div class="pk-sh" id="pkSh"></div>
+   <div class="pk-row" id="pkRow">${P.map((p,i)=>`<button class="pk-it${CUT_SOFT[p.id]?' soft':''}" data-i="${i}" aria-label="${esc(p.name)}"><img src="img/cut/${p.id}.webp" alt="${esc(p.name)}" draggable="false"></button>`).join('')}</div>
+   <div class="pk-p pk-head on" data-ch="0"><span class="eyebrow">Sleepy Gulls ・ 鷗鷗睏家居</span>
+    <h1>好好睡，是一件<em>認真</em>的事。</h1><p class="slogan">鷗鷗睏，侯哩侯侯啊睏。</p></div>
+   <div class="pk-p pk-info on" data-ch="0">
+    <div class="pk-sel"><button class="ar" id="pkPrev" aria-label="上一張">‹</button>
+     <div><span class="tier" id="pkTier"></span><h2 id="pkName"></h2><p id="pkTag"></p><b id="pkPrice"></b></div>
+     <button class="ar" id="pkNext" aria-label="下一張">›</button></div>
+    <div class="pk-dots" id="pkDots">${P.map((p,i)=>`<i data-i="${i}"></i>`).join('')}</div>
+    <div class="row"><a class="btn btn-dark" id="pkBuy" href="#/shop" data-cur="選購">選購這張 ${I.arrow}</a><button class="btn btn-line" id="pkGo">往下看這張床 ↓</button></div></div>
+   <div class="pk-p pk-card" data-ch="1"><div class="in" id="pkC1"></div></div>
+   <div class="pk-p pk-card" data-ch="2"><div class="in" id="pkC2"></div></div>
+   <div class="pk-p pk-card" data-ch="3"><div class="in" id="pkC3"></div></div>
+   <div class="pk-p pk-card" data-ch="4"><div class="in" id="pkC4"></div></div>
+   <nav class="pk-nav" id="pkNav">${['選床','舒適','耐用','全無毒','拆解'].map((n,i)=>`<button data-go="${i}"><i></i><span>${n}</span></button>`).join('')}</nav>
   </div></section>
- <div class="marquee"><div class="t">${('<span>全無毒床墊</span><span>全床十年保固*</span><span>MIT 台灣製造</span><span>任意尺寸訂製</span><span>專人配送安置</span><span>REACH・GREENFIRST・TENCEL™</span>').repeat(4)}</div></div>
 
  <section class="sec"><div class="wrap"><div class="manifesto">
   <div class="pic clip"><img src="${D.img.family}" alt="鷗鷗睏家族" loading="lazy"><div class="tag rv rv-d3"><b>40 年</b>以床墊為起點的堅持</div></div>
@@ -227,39 +200,48 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
  <section class="sec sand"><div class="wrap" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:60px"><div><span class="eyebrow rv">FAQ</span><h2 class="h2 split">常見問題。</h2><p class="lead rv mt">找不到答案？<a class="link" href="#/contact">留言給我們</a>或加 LINE @469xzquv。</p></div>${faqHTML(FAQ.slice(0,6))}</div></section>
  ${footer()}`};
 pages.home.after=()=>{
- /* 首頁滾動故事 */
- const sec=$('#story'),stick=$('#stStick'),panels=$$('.st-panel',sec),nav=$$('#stNav button'),CH=SG3D.STORY_CH||[];
- const spOf=()=>{const r=sec.getBoundingClientRect();return Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)))};
- const goto=id=>{const c=CH.find(x=>x.id===id);if(!c)return;const k=id==='hero'?0:id==='outro'?.97:(c.a+c.b)/2;scrollTo({top:sec.offsetTop+k*(sec.offsetHeight-innerHeight),behavior:'smooth'})};
- nav.forEach(b=>b.onclick=()=>goto(b.dataset.go));
- if(SG3D.ok&&SG3D.StoryScene){const hint=$('#hint'),p=db.product('oceanstar'),lbls={},hdr=$('#hdr');
-  p.layers.filter(id=>id!=='edge').forEach(id=>{const L=SG3D.LAYER_INFO[id];const d=document.createElement('div');d.className='lbl';d.innerHTML=`<div class="t"><b>${L.n}</b><span>${L.d}</span></div>`;$('#stLbls').appendChild(d);lbls[id]=d});
-  const s=new SG3D.StoryScene(stick,{badges:CERTS.map(c=>c.img),onWake:()=>{hint.style.opacity=0;toast('小鷗：嗯…再讓我睡五分鐘 ☁︎')},onHover:h=>$('#cur').classList.toggle('big',h),
-   onFrame:(sc,{st,ex})=>{const wide=innerWidth>900;
-    if(wide&&ex>.05){sc.anchors().forEach(o=>{const d=lbls[o.id];if(!d)return;d.classList.toggle('on',ex>.6);d.style.transform=`translate(${o.x+8}px,${o.y-d.offsetHeight/2}px)`})}else Object.values(lbls).forEach(d=>d.classList.remove('on'));
-    sec.classList.toggle('lightbg',st>.5)}});
-  scenes.push(s);window.__story=s;
-  const upd=()=>{const sp=spOf();s.setProgress(sp);$('#stBar').style.width=sp*100+'%';
-   let cur='hero';CH.forEach(c=>{const on=sp>=c.a-.015&&sp<=c.b+.015;if(sp>=c.a-.06)cur=c.id;const el=panels.find(x=>x.dataset.ch===c.id);el&&el.classList.toggle('on',on)});
-   nav.forEach(b=>b.classList.toggle('on',b.dataset.go===cur));
-   if(sec.getBoundingClientRect().bottom>80){const night=sp<.15;hdr.classList.toggle('dark',night);hdr.classList.toggle('solid',!night&&scrollY>10)}};
-  onScroll(upd);upd();
-  /* 觸控裝置：一滑一段。每滑一次到下一章，最後一章之後才回到一般捲動 */
-  if(matchMedia('(pointer:coarse)').matches){
-   const STOPS=[0,.32,.52,.68,.83,.97],last=STOPS.length-1;let anim=false,ty=null,idle=0;
-   const topOf=k=>k?sec.offsetTop+k*(sec.offsetHeight-innerHeight):0;
-   const pinned=()=>{const r=sec.getBoundingClientRect();return r.top<=80&&r.bottom>=innerHeight-2};
-   const near=()=>{const sp=spOf();let b=0;STOPS.forEach((v,i)=>{if(Math.abs(v-sp)<Math.abs(STOPS[b]-sp))b=i});return b};
-   const glide=(to,ms)=>{anim=true;const from=scrollY,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;scrollTo(0,from+(to-from)*e);if(k<1)requestAnimationFrame(f);else setTimeout(()=>anim=false,120)})(t0)};
-   const free=dy=>near()===last&&dy>0&&spOf()>=STOPS[last]-.02; /* 最後一章往下：放行 */
-   const ts=e=>{ty=pinned()&&!e.target.closest('a,button,input')?e.touches[0].clientY:null};
-   const tm=e=>{if(anim){e.cancelable&&e.preventDefault();return}if(ty==null)return;if(free(ty-e.touches[0].clientY)){ty=null;return}e.cancelable&&e.preventDefault()};
-   const te=e=>{if(ty==null||anim)return;const dy=ty-e.changedTouches[0].clientY;ty=null;if(Math.abs(dy)<30)return;
-    const sp=spOf();let j=near()+(dy>0?1:-1);if(dy<0&&sp>STOPS[last]+.01)j=last;if(j<0||j>last)return;glide(topOf(STOPS[j]),j===1&&dy>0?1900:1300)};
-   const sc=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(anim||ty!=null||!pinned())return;const sp=spOf();if(sp>STOPS[last]+.004)return;const v=STOPS[near()];if(Math.abs(v-sp)>.004)glide(topOf(v),700)},160)};
-   sec.addEventListener('touchstart',ts,{passive:true});sec.addEventListener('touchmove',tm,{passive:false});sec.addEventListener('touchend',te,{passive:true});addEventListener('scroll',sc,{passive:true});
-   cleanups.push(()=>removeEventListener('scroll',sc))}}
- else sec.classList.add('static');
+ /* 首頁開頭：先選床墊，往下一段一段看這張床的 舒適／耐用／全無毒／拆解 */
+ {const sec=$('#pk'),P=db.products(),its=$$('.pk-it',sec),dots=$$('#pkDots i'),nav=$$('#pkNav button'),panels=$$('.pk-p',sec),hdr=$('#hdr');
+  const LAST=4;let sel=0,ch=0,anim=false,lockT=0;
+  const LC={tencel:'#FFFFFF',latex:'#FBF0CF',memory:'#D9EEF2',foam:'#EDEFF2',module:'#CFE6F6',mini:'#F3F3EE',spring:'#E6E9EE',honey:'#F1E7C8',edge:'#D8DCE2',aps:'#3A4150'};
+  const fill=()=>{const p=P[sel],LI=SG3D.LAYER_INFO,sup=p.layers.find(x=>x==='spring'||x==='honey');
+   $('#pkTier').textContent=p.tier+'・'+p.line;$('#pkName').textContent=p.name;$('#pkTag').textContent=p.tagline;$('#pkPrice').innerHTML=nt(db.priceOf(p,p.sizes[0].id))+'<small> 起</small>';$('#pkBuy').href='#/product/'+p.id;
+   $('#pkC1').innerHTML=`<span class="eyebrow">01 ・ 舒適</span><h2>${esc(p.name)}，<br>為什麼躺起來舒服？</h2><ol class="pts">${p.points.slice(0,3).map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol>`;
+   $('#pkC2').innerHTML=`<span class="eyebrow">02 ・ 耐用</span><h2>用得久，<br>是做出來的。</h2><div class="ten"><b>${p.warranty}</b><span>年<br>全床保固*</span></div><ol class="pts">${[sup&&LI[sup],p.layers.includes('edge')&&LI.edge,{n:'四十年製床工廠',d:'正港台灣製造，接單後才開始製作。'}].filter(Boolean).map(x=>`<li><b>${x.n}</b><span>${x.d}</span></li>`).join('')}</ol><p class="note">*實際範圍依各床款保固條款。</p>`;
+   $('#pkC3').innerHTML=`<span class="eyebrow">03 ・ 全無毒</span><h2>全無毒，<br>是什麼意思？</h2><p>看不見的地方，也不隨便。貼著皮膚的表布、中間的用料、防蟎處理，每一層都選經過檢驗的材料。</p><ul class="cer">${CERTS.map(c=>`<li><img src="${c.img}" alt=""><b>${c.n}</b><span>${c.s}</span></li>`).join('')}</ul><a class="link" href="#/certs">完整認證說明 →</a>`;
+   $('#pkC4').innerHTML=`<span class="eyebrow">04 ・ 拆解</span><h2>${esc(p.name)}，<br>一層一層看。</h2><div class="lay">${p.layers.filter(x=>x!=='edge').map((id,i)=>`<div style="--c:${LC[id]||'#fff'};--d:${i*70}ms" class="${id==='aps'?'dk':''}"><b>${LI[id].n}</b><span>${LI[id].d}</span></div>`).join('')}</div><div class="row"><a class="btn btn-dark" href="#/product/${p.id}" data-cur="選購">選購${esc(p.name)} ${I.arrow}</a><a class="btn btn-line" href="#/book">預約試躺</a></div>`};
+  const lay=()=>{const n=P.length;its.forEach((el,i)=>{let d=i-sel;if(d>n/2)d-=n;if(d<-n/2)d+=n;const ad=Math.abs(d);
+    el.style.setProperty('--d',d);el.style.setProperty('--ad',ad);el.classList.toggle('on',d===0);el.classList.toggle('far',ad>2);el.tabIndex=ad>2?-1:0});
+   dots.forEach((x,i)=>x.classList.toggle('on',i===sel))};
+  const pick=i=>{const n=P.length;sel=(i+n)%n;lay();fill()};
+  const topOf=k=>k?sec.offsetTop+k/LAST*(sec.offsetHeight-innerHeight):0;
+  const spOf=()=>{const r=sec.getBoundingClientRect();return Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)))};
+  const near=()=>Math.round(spOf()*LAST);
+  const pinned=()=>{const r=sec.getBoundingClientRect();return r.top<=90&&r.bottom>=innerHeight-2};
+  const glide=(to,ms=950)=>{anim=true;const from=scrollY,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;scrollTo(0,from+(to-from)*e);if(k<1)requestAnimationFrame(f);else{lockT=performance.now()+380;anim=false}})(t0)};
+  const step=dir=>{if(anim)return true;const j=near()+dir;if(j<0)return false;if(j>LAST)return false;glide(topOf(j));return true};
+  const upd=()=>{const c=near();if(c!==ch||!sec.dataset.r){ch=c;sec.dataset.r=1;sec.dataset.ch=c;panels.forEach(x=>x.classList.toggle('on',+x.dataset.ch===c));nav.forEach((b,i)=>b.classList.toggle('on',i===c))}
+   if(sec.getBoundingClientRect().bottom>80){hdr.classList.remove('dark');hdr.classList.toggle('solid',scrollY>10)}};
+  its.forEach((el,i)=>el.onclick=()=>{if(ch===0)pick(i)});dots.forEach((el,i)=>el.onclick=()=>pick(i));
+  $('#pkPrev').onclick=()=>pick(sel-1);$('#pkNext').onclick=()=>pick(sel+1);$('#pkGo').onclick=()=>glide(topOf(1));
+  nav.forEach((b,i)=>b.onclick=()=>glide(topOf(i)));
+  /* 一段一段：電腦用滾輪／鍵盤，手機用滑動。最後一段往下才回到一般捲動 */
+  const wheel=e=>{if(!pinned()||Math.abs(e.deltaY)<Math.abs(e.deltaX))return;const dir=e.deltaY>0?1:-1,k=near();
+   if(k===LAST&&dir>0&&!anim&&spOf()>=.985)return;if(k===0&&dir<0&&!anim)return;e.preventDefault();if(anim||performance.now()<lockT||Math.abs(e.deltaY)<4)return;step(dir)};
+  const key=e=>{if(!pinned()||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key;
+   if(ch===0&&k==='ArrowRight'){pick(sel+1);return}if(ch===0&&k==='ArrowLeft'){pick(sel-1);return}
+   const dir=(k==='ArrowDown'||k==='PageDown'||k===' ')?1:(k==='ArrowUp'||k==='PageUp')?-1:0;if(!dir)return;if(near()===LAST&&dir>0)return;if(near()===0&&dir<0)return;e.preventDefault();step(dir)};
+  let tx=null,ty=null,ax=0;
+  const ts=e=>{if(!pinned()||e.target.closest('a,.btn,.ar,.pk-dots,.pk-nav')){tx=null;return}tx=e.touches[0].clientX;ty=e.touches[0].clientY;ax=0};
+  const tm=e=>{if(anim){e.cancelable&&e.preventDefault();return}if(tx==null)return;const dx=e.touches[0].clientX-tx,dy=e.touches[0].clientY-ty;
+   if(!ax&&Math.hypot(dx,dy)>8)ax=Math.abs(dx)>Math.abs(dy)?1:2;
+   if(ax===2&&near()===LAST&&dy<0&&spOf()>=.985){tx=null;return}if(ax===2&&near()===0&&dy>0){tx=null;return}e.cancelable&&e.preventDefault()};
+  const te=e=>{if(tx==null||anim)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
+   if(ax===1&&ch===0&&Math.abs(dx)>34){pick(sel+(dx<0?1:-1));return}if(ax===2&&Math.abs(dy)>30)step(dy<0?1:-1)};
+  let idle=0;const sc=()=>{upd();clearTimeout(idle);idle=setTimeout(()=>{if(anim||tx!=null||!pinned())return;const sp=spOf();if(sp>=.995)return;const v=near()/LAST;if(Math.abs(v-sp)>.004)glide(topOf(near()),600)},170)};
+  sec.addEventListener('wheel',wheel,{passive:false});sec.addEventListener('touchstart',ts,{passive:true});sec.addEventListener('touchmove',tm,{passive:false});sec.addEventListener('touchend',te,{passive:true});
+  addEventListener('keydown',key);addEventListener('scroll',sc,{passive:true});cleanups.push(()=>{removeEventListener('keydown',key);removeEventListener('scroll',sc)});
+  pick(Math.max(0,P.findIndex(p=>!CUT_SOFT[p.id])));upd();window.__pk={pick,glide,topOf,near}}
  /* 商品篩選 */
  $$('#homeChips .chip').forEach(c=>c.onclick=()=>{$$('#homeChips .chip').forEach(x=>x.classList.toggle('on',x===c));const t=c.dataset.t;
   $('#homeRail').innerHTML=db.products().filter(p=>!t||p.tier===t).map(card).join('');animate($('#homeRail'));$$('#homeRail .card').forEach(x=>x.classList.add('in'))});
@@ -345,7 +327,7 @@ pages.shop.after=(q)=>{let t=q.get('t')||'',sort='';const draw=()=>{let L=db.pro
  $$('#fl .chip').forEach(c=>c.onclick=()=>{t=c.dataset.t;$$('#fl .chip').forEach(x=>x.classList.toggle('on',x===c));draw()});$('#sort').onchange=e=>{sort=e.target.value;draw()};draw()};
 
 /* ── 商品頁 ── */
-pages.product=(q,id)=>{const p=db.product(id);if(!p||!p.active)return pages.notfound();const imgs=[p.img,...p.gallery];
+pages.product=(q,id)=>{const p=db.product(id);if(!p||!p.active)return pages.notfound();const imgs=['img/cut/'+p.id+'.webp',p.img,...p.gallery];
  const firm=p.firm,firmTxt=['','很軟','偏軟','適中','偏硬','很硬'][firm];
  return`<section class="wrap pdp"><div class="media"><div class="stage" id="stage">${imgs.map((s,i)=>`<img src="${s}" class="${i?'':'on'}" alt="${esc(p.name)}">`).join('')}<div class="lbls" id="plbls"></div>
   ${SG3D.ok?`<div class="mode"><button class="on" data-m="photo">照片</button><button data-m="3d">3D 看結構</button></div>`:''}</div>
