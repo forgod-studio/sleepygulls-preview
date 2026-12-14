@@ -785,3 +785,5 @@ textarea.field{height:auto;padding:12px 14px;min-height:110px;resize:vertical}
  .pk-img.xpl .bx img{position:static;width:100%;height:100%;inset:auto;aspect-ratio:auto}
  .pk-img.xpl i,.lay6 li>i{width:18px;height:18px;font-size:10.5px;line-height:18px}.pk-img.xpl i{margin:-9px 0 0 -9px}
  .lay6{gap:4px;margin-bottom:10px}.lay6 span{display:none}.lay6 b{font-size:13px;line-height:18px}}
+
+@media(max-width:900px){.pk-img.xpl i{width:16px;height:16px;font-size:10px;line-height:16px;margin:-8px 0 0 -8px;box-shadow:none}}

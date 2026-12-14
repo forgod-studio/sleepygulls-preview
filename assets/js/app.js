@@ -146,7 +146,7 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
   <div class="pk-stick" id="pkStick">
    <div class="pk-img sea"><img src="img/os-sea.webp" alt="小鷗站在海洋之星床墊上，月光照著海面"></div>
    <div class="pk-img studio"><img src="img/os-studio.webp" alt="海洋之星床墊"></div>
-   <div class="pk-img xpl"><div class="bx"><img src="img/os-explode.webp" alt="海洋之星床墊六層結構拆開圖"><i style="left:40.2%;top:13.9%;--d:0ms">1</i><i style="left:41%;top:24.3%;--d:90ms">2</i><i style="left:41.1%;top:35.4%;--d:180ms">3</i><i style="left:41%;top:45.8%;--d:270ms">4</i><i style="left:40.2%;top:58.3%;--d:360ms">5</i><i style="left:39.8%;top:75%;--d:450ms">6</i></div></div>
+   <div class="pk-img xpl"><div class="bx"><img src="img/os-explode.webp?v=2" alt="海洋之星床墊結構拆開圖"><i style="left:40.1%;top:13.9%;--d:0ms">1</i><i style="left:37.6%;top:24.4%;--d:90ms">2</i><i style="left:40.6%;top:27.5%;--d:180ms">3</i><i style="left:40.2%;top:38.2%;--d:270ms">4</i><i style="left:39.4%;top:52.8%;--d:360ms">5</i><i style="left:39.3%;top:68%;--d:450ms">6</i></div></div>
    <div class="pk-p pk-hero on" data-ch="0"><span class="eyebrow">Sleepy Gulls ・ 鷗鷗睏家居</span>
     <h1>好好睡，<br>是一件<em>認真</em>的事。</h1><p class="slogan">鷗鷗睏，侯哩侯侯啊睏。</p>
     <p class="sub"><b id="pkName"></b><span id="pkTier"></span><i id="pkTag"></i><u id="pkPrice"></u></p>
@@ -208,7 +208,7 @@ pages.home.after=()=>{
    $('#pkC1').innerHTML=`<span class="eyebrow">01 ・ 舒適</span><h2>${esc(p.name)}，<br>為什麼躺起來舒服？</h2><ol class="pts">${p.points.slice(0,3).map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol>`;
    $('#pkC2').innerHTML=`<span class="eyebrow">02 ・ 耐用</span><h2>用得久，<br>是做出來的。</h2><div class="ten"><b>${p.warranty}</b><span>年<br>全床保固*</span></div><ol class="pts">${[sup&&LI[sup],p.layers.includes('edge')&&LI.edge,{n:'四十年製床工廠',d:'正港台灣製造，接單後才開始製作。'}].filter(Boolean).map(x=>`<li><b>${x.n}</b><span>${x.d}</span></li>`).join('')}</ol><p class="note">*實際範圍依各床款保固條款。</p>`;
    $('#pkC3').innerHTML=`<span class="eyebrow">03 ・ 全無毒</span><h2>全無毒，<br>是什麼意思？</h2><p>看不見的地方，也不隨便。貼著皮膚的表布、中間的用料、防蟎處理，每一層都選經過檢驗的材料。</p><ul class="cer">${CERTS.map(c=>`<li><img src="${c.img}" alt=""><b>${c.n}</b><span>${c.s}</span></li>`).join('')}</ul><a class="link" href="#/certs">完整認證說明 →</a>`;
-   const OS6=[['比利時頂級天絲表布','TENCEL™ 天絲，細緻親膚，吸濕排汗快。'],['天然純淨環保乳膠','天生自帶彈性與支撐力，具天然抗菌防蟎特質。'],['釋壓舒適記憶膠','記得你的每一個姿勢，貼合身形，安靜地包覆。'],['Mini 獨立筒 1.4／1.6','塔式雙層的第一層：柔軟包覆，精準支撐每一寸壓力點。'],['中鋼高碳錳鋼獨立筒 2.0','塔式雙層的第二層：彈簧較高，承擔身體主要重量；四周包 8 cm 加固環狀泡棉。'],['A.P.S 防滑透氣底布','格狀設計加強對流，止滑不位移。']];
+   const OS6=[['比利時頂級天絲表布','TENCEL™ 天絲，細緻親膚，吸濕排汗快。'],['天然純淨環保乳膠','舒適層上片：天生自帶彈性與支撐力，具天然抗菌防蟎特質。'],['釋壓舒適記憶膠','舒適層下片：與乳膠疊成同一層，貼合身形，安靜地包覆。'],['Mini 獨立筒 1.4／1.6','塔式雙層的第一層：柔軟包覆，精準支撐每一寸壓力點。'],['中鋼高碳錳鋼獨立筒 2.0','塔式雙層的第二層：彈簧較高，承擔身體主要重量；四周包 8 cm 加固環狀泡棉。'],['A.P.S 防滑透氣底布','格狀設計加強對流，止滑不位移。']];
    const rows=p.id==='oceanstar'?OS6:p.layers.filter(x=>x!=='edge').map(id=>[LI[id].n,LI[id].d]);
    $('#pkC4').innerHTML=`<span class="eyebrow">04 ・ 拆解</span><h2>${esc(p.name)}，<br>拆開來看。</h2><ol class="lay6">${rows.map((r,i)=>`<li style="--d:${i*90}ms"><i>${i+1}</i><div><b>${r[0]}</b><span>${r[1]}</span></div></li>`).join('')}</ol><div class="row"><a class="btn btn-dark" href="#/product/${p.id}" data-cur="選購">選購${esc(p.name)} ${I.arrow}</a><a class="btn btn-line" href="#/book">預約試躺</a></div>`};
   const lay=()=>{const n=P.length;its.forEach((el,i)=>{let d=i-sel;if(d>n/2)d-=n;if(d<-n/2)d+=n;const ad=Math.abs(d);
