@@ -808,3 +808,9 @@ textarea.field{height:auto;padding:12px 14px;min-height:110px;resize:vertical}
  .pet-hint{font-size:11px;padding:6px 10px}}
 
 .pk-img canvas.fr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.6s var(--ease);will-change:transform}
+
+/* 拆解：倒播合起來的短片＝真的一層一層打開；編號在打開後才出現 */
+.pk-img.xpl canvas.fr{transition:none}
+.pk[data-ch="4"] .pk-img.xpl i{transition:opacity .5s var(--ease) calc(2.1s + var(--d)),transform .6s var(--ease) calc(2.1s + var(--d))}
+.pk-img.xpl .bx{transform:translate(-50%,-50%)}
+@media(max-width:900px){.pk-img.xpl .bx{transform:none}.pk-img.xpl .bx canvas.fr{position:absolute;inset:0;width:100%;height:100%}}
