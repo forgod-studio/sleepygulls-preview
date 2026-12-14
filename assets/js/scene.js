@@ -219,5 +219,5 @@ class LayerScene{
  destroy(){this.ro.disconnect();this.io.disconnect();this.loop=()=>{};this.renderer.dispose();this.renderer.domElement.remove()}
 }
 
-window.SG3D={HeroScene,LayerScene,LAYER_INFO,ok:(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}})()};
+window.SG3D={HeroScene,LayerScene,LAYER_INFO,canvasTex,quiltTex,dotsTex,gridTex,pocketTex,lowEnd,ok:(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}})()};
 })();

@@ -142,13 +142,52 @@ const pages={};
 /* ── 首頁 ── */
 pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
  return`
- <section class="hero" id="hero" data-hdr="dark">
-  ${SG3D.ok?'':`<div class="fallback" style="background-image:url(${D.img.morning})"></div>`}
-  <div class="hint" id="hint"><i></i>點一下小鷗，牠會醒來</div>
-  <div class="copy"><div class="wrap"><h1 class="split">好好睡，<br>是一件<em>認真</em>的事。</h1>
-   <div class="sub rv rv-d3"><p>四十年製床工廠的年輕品牌。全無毒床墊、全床十年保固*、正港台灣製造。從今晚開始，把睡覺這件小事看重一點。</p>
-   <div class="row"><a class="btn btn-light" href="#/shop" data-cur="選購">選購床墊 ${I.arrow}</a><a class="btn btn-ghost-light" href="#/book">預約試躺</a></div></div></div></div>
-  <div class="scroll"></div></section>
+ <section class="story" id="story">
+  <div class="st-stick" id="stStick">
+   ${SG3D.ok?'':`<div class="fallback" style="background-image:url(${D.img.morning})"></div>`}
+   <div class="st-panel st-hero on" data-ch="hero"><div class="wrap">
+    <div class="hint" id="hint"><i></i>點一下小鷗，牠會醒來</div>
+    <span class="eyebrow">Sleepy Gulls ・ 鷗鷗睏家居</span>
+    <h1 class="split">好好睡，<br>是一件<em>認真</em>的事。</h1>
+    <p class="slogan">鷗鷗睏，侯哩侯侯啊睏。</p>
+    <div class="row"><a class="btn btn-light" href="#/shop" data-cur="選購">選購床墊 ${I.arrow}</a><a class="btn btn-ghost-light" href="#/book">預約試躺</a></div>
+    <p class="down">往下滑，讓小鷗帶你認識這張床</p></div></div>
+   <div class="st-panel" data-ch="certs"><div class="wrap"><div class="card">
+    <span class="eyebrow">01 ・ Certified</span><h2 class="h2">安心材質，<br>經得起檢視。</h2>
+    <p>小鷗睡的這張，是鷗鷗睏的「海洋之星」。從表布、泡棉到防蟎處理，每一層用料都有國際認證把關。</p>
+    <ul class="ticks">${CERTS.map(c=>`<li><b>${c.n}</b><span>${c.s}</span></li>`).join('')}</ul>
+    <a class="link" href="#/certs">完整認證說明 →</a></div></div></div>
+   <div class="st-panel" data-ch="comfort"><div class="wrap"><div class="card">
+    <span class="eyebrow">02 ・ 舒適</span><h2 class="h2">為什麼<br>躺起來舒服？</h2>
+    <ol class="stp">
+     <li><b>先包覆</b><span>比利時天絲表布、天然乳膠、記憶膠，一層一層柔和地貼合身形。</span></li>
+     <li><b>再支撐</b><span>Mini 獨立筒＋中鋼獨立筒，塔式雙層彈簧：第一層柔軟包覆，第二層穩穩支撐。</span></li>
+     <li><b>一床兩感</b><span>同一張床，左右軟硬各自選（依適用款式），兩個人一起睡不必互相妥協。</span></li></ol>
+    <a class="link" href="#/product/oceanstar">看海洋之星 →</a></div></div></div>
+   <div class="st-panel" data-ch="durable"><div class="wrap"><div class="card">
+    <span class="eyebrow">03 ・ 耐用</span><h2 class="h2">用得久，<br>是做出來的。</h2>
+    <div class="ten"><b>10</b><span>年<br>全床保固*</span></div>
+    <ol class="stp">
+     <li><b>中鋼高碳錳鋼獨立筒</b><span>承擔身體主要重量，提供整體承托與彈力。</span></li>
+     <li><b>8 cm 加固環狀泡棉</b><span>包覆床墊四周的加固護邊。</span></li>
+     <li><b>四十年製床工廠</b><span>正港台灣製造，接單後才開始製作。</span></li></ol>
+    <p class="note">*實際範圍依各床款保固條款。</p></div></div></div>
+   <div class="st-panel" data-ch="nontoxic"><div class="wrap"><div class="card">
+    <span class="eyebrow">04 ・ 全無毒</span><h2 class="h2">全無毒，<br>是什麼意思？</h2>
+    <p>意思是：看不見的地方，也不隨便。貼著皮膚的表布、中間的泡棉與乳膠、防蟎處理，到把它們黏在一起的膠，每一層都選經過檢驗的材料。</p>
+    <ul class="ticks">
+     <li><b>泡棉</b><span>取得美國 CertiPUR-US® 認證</span></li>
+     <li><b>防蟎</b><span>法國 GREENFIRST® 天然植物萃取</span></li>
+     <li><b>用料</b><span>依歐盟 REACH 要求把關</span></li>
+     <li><b>工廠</b><span>台灣綠色工廠製造・環保標章</span></li></ul></div></div></div>
+   <div class="st-panel st-outro" data-ch="outro"><div class="wrap">
+    <span class="eyebrow">Sleepy Gulls</span>
+    <h2 class="slogan-big">鷗鷗睏，<br>侯哩侯侯啊睏。</h2>
+    <div class="row"><a class="btn btn-dark" href="#/product/oceanstar" data-cur="看看">選購海洋之星 ${I.arrow}</a><a class="btn btn-line" href="#/book">預約試躺</a></div></div></div>
+   <div class="st-lbls" id="stLbls"></div>
+   <nav class="st-nav" id="stNav">${[['hero','序幕'],['certs','認證'],['comfort','舒適'],['durable','耐用'],['nontoxic','無毒'],['outro','好眠']].map(([k,n])=>`<button data-go="${k}"><i></i><span>${n}</span></button>`).join('')}</nav>
+   <div class="st-bar"><b id="stBar"></b></div>
+  </div></section>
  <div class="marquee"><div class="t">${('<span>全無毒床墊</span><span>全床十年保固*</span><span>MIT 台灣製造</span><span>任意尺寸訂製</span><span>專人配送安置</span><span>REACH・GREENFIRST・TENCEL™</span>').repeat(4)}</div></div>
 
  <section class="sec"><div class="wrap"><div class="manifesto">
@@ -157,10 +196,6 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
    <p class="lead rv">以床墊為起點，擁有四十年的歷史，年輕的鷗老闆接手後打造全新品牌「鷗鷗睏家居」，專注打造全無毒防蟎床墊。鷗老闆全家投入，把家庭的溫暖與專業，帶給每一位客戶。</p>
    <p class="mt rv"><a class="link" href="#/about">閱讀品牌故事 →</a></p></div></div>
   <div class="stats">${[[40,'年','製床經驗'],[10,'年','全床保固*'],[15,'天','下單到完成（7–15 工作天）'],[4,'間','門市・可試躺']].map(([n,u,t],i)=>`<div class="stat rv rv-d${i}"><b data-count="${n}"><i>0</i><sup>${u}</sup></b><span>${t}</span></div>`).join('')}</div></div></section>
-
- <section class="explode" id="explode"><div class="stick" id="exStick">
-  <div class="head"><span class="eyebrow">Inside the mattress</span><h2 class="h2">看不見的地方，<br>也不隨便。</h2><p class="lead">往下捲動，把「海洋之星」一層一層打開。拖曳可以轉動。</p></div>
-  <div class="prog"><span>01</span><i><b id="exBar"></b></i><span>07</span></div></div></section>
 
  <section class="sec" style="padding-top:clamp(60px,8vw,120px)"><div class="wrap">
   <div class="sec-head"><div><span class="eyebrow rv">The Collection</span><h2 class="h2 split">一張適合你的床。</h2></div>
@@ -174,15 +209,6 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
    <p class="small rv mt">適用床款：海洋之星、頂級模組床墊（雙人尺寸）。實際可選組合請洽門市。</p>
    <p class="mt rv"><a class="btn btn-dark" href="#/product/oceanstar" data-cur="看看">看海洋之星 ${I.arrow}</a></p></div>
   <div class="bedx rv rv-d2" id="bedx"></div></div></section>
-
- <section class="sec dark"><div class="wrap">
-  <div class="sec-head"><div><span class="eyebrow rv">Three promises</span><h2 class="h2 split">三大堅持。</h2></div><p class="lead rv" style="max-width:420px">我們不是大型品牌，但我們有四十年製床經驗，與一個堅持的信念：讓每個人都能睡得更好。</p></div>
-  <div class="vals">${VALUES.map(([h,p,svg],i)=>`<div class="val rv rv-d${i}"><span class="num">0${i+1}</span><svg viewBox="0 0 86 86">${svg}</svg><h3>${h}</h3><p>${p}</p></div>`).join('')}</div></div></section>
-
- <section class="sec"><div class="wrap">
-  <div class="sec-head"><div><span class="eyebrow rv">Certified non-toxic</span><h2 class="h2 split">安心材質，<br>經得起檢視。</h2></div><p class="lead rv" style="max-width:440px">由台灣綠色工廠製造，取得美國 CertiPUR-US® 與法國 GREENFIRST® 認證，用料符合歐盟 REACH。把滑鼠移到卡片上看說明。</p></div>
-  <div class="certs">${CERTS.map((c,i)=>`<div class="cert rv rv-d${i%4}" onclick="this.classList.toggle('flip')"><div class="in"><div class="f"><img src="${c.img}" alt="${c.n}" loading="lazy"><b>${c.n}</b><span>${c.s}</span></div><div class="b"><b>${c.n}</b>${c.d}</div></div></div>`).join('')}</div>
-  <div class="center mt"><a class="link" href="#/certs">完整認證說明 →</a></div></div></section>
 
  <section class="sec dark" style="padding-top:0;background:linear-gradient(180deg,var(--cream) 0 30%,var(--night) 30%)"><div class="wrap">
   <div class="film clip" id="film" data-cur="播放"><video src="media/brandfilm.mp4" poster="img/brandfilm-poster.webp" playsinline preload="none"></video><div class="play"><span>PLAY</span></div><div class="cap">鷗鷗睏・品牌形象</div></div></div></section>
@@ -204,20 +230,24 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
  <section class="sec sand"><div class="wrap" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:60px"><div><span class="eyebrow rv">FAQ</span><h2 class="h2 split">常見問題。</h2><p class="lead rv mt">找不到答案？<a class="link" href="#/contact">留言給我們</a>或加 LINE @469xzquv。</p></div>${faqHTML(FAQ.slice(0,6))}</div></section>
  ${footer()}`};
 pages.home.after=()=>{
- /* 主視覺 3D */
- if(SG3D.ok){const host=$('#hero');const hint=$('#hint');
-  const s=new SG3D.HeroScene(host,{onWake:()=>{hint.style.opacity=0;toast('小鷗：嗯…再讓我睡五分鐘 ☁︎')},onHover:h=>$('#cur').classList.toggle('big',h)});scenes.push(s);
-  onScroll(()=>s.setProgress(scrollY/(host.offsetHeight*.9)))}
- /* 床墊剖析（釘選）*/
- if(SG3D.ok){const sec=$('#explode'),st=$('#exStick');const p=db.product('oceanstar');const lbls={};
-  p.layers.forEach((id,i)=>{const L=SG3D.LAYER_INFO[id];const d=document.createElement('div');d.className='lbl';d.innerHTML=`<div class="t"><b><span class="n">0${i+1}</span>${L.n}</b><span>${L.d}</span></div>`;st.appendChild(d);lbls[id]=d});
-  const wide=()=>innerWidth>900;
-  const s=new SG3D.LayerScene(st,p.layers,{gap:.62,dist:wide()?8.6:10.5,offsetX:wide()?.1:0,onFrame:(sc,e)=>{const a=sc.anchors();const order=p.layers;
-   a.forEach(o=>{const d=lbls[o.id];if(!d)return;const idx=order.indexOf(o.id);const on=e>.25+idx*.08;d.classList.toggle('on',on);
-    const flip=o.left||!wide();d.style.flexDirection=flip?'row-reverse':'row';d.style.transform=`translate(${flip?o.x-d.offsetWidth:o.x}px,${o.y-d.offsetHeight/2}px)`})}});
-  scenes.push(s);
-  onScroll(()=>{const r=sec.getBoundingClientRect(),k=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));s.setProgress(k*1.1);$('#exBar').style.width=k*100+'%'})}
- else $('#explode').style.height='auto';
+ /* 首頁滾動故事 */
+ const sec=$('#story'),stick=$('#stStick'),panels=$$('.st-panel',sec),nav=$$('#stNav button'),CH=SG3D.STORY_CH||[];
+ const spOf=()=>{const r=sec.getBoundingClientRect();return Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)))};
+ const goto=id=>{const c=CH.find(x=>x.id===id);if(!c)return;const k=id==='hero'?0:id==='outro'?.97:(c.a+c.b)/2;scrollTo({top:sec.offsetTop+k*(sec.offsetHeight-innerHeight),behavior:'smooth'})};
+ nav.forEach(b=>b.onclick=()=>goto(b.dataset.go));
+ if(SG3D.ok&&SG3D.StoryScene){const hint=$('#hint'),p=db.product('oceanstar'),lbls={},hdr=$('#hdr');
+  p.layers.filter(id=>id!=='edge').forEach(id=>{const L=SG3D.LAYER_INFO[id];const d=document.createElement('div');d.className='lbl';d.innerHTML=`<div class="t"><b>${L.n}</b><span>${L.d}</span></div>`;$('#stLbls').appendChild(d);lbls[id]=d});
+  const s=new SG3D.StoryScene(stick,{badges:CERTS.map(c=>c.img),onWake:()=>{hint.style.opacity=0;toast('小鷗：嗯…再讓我睡五分鐘 ☁︎')},onHover:h=>$('#cur').classList.toggle('big',h),
+   onFrame:(sc,{st,ex})=>{const wide=innerWidth>900;
+    if(wide&&ex>.05){sc.anchors().forEach(o=>{const d=lbls[o.id];if(!d)return;d.classList.toggle('on',ex>.6);d.style.transform=`translate(${o.x+8}px,${o.y-d.offsetHeight/2}px)`})}else Object.values(lbls).forEach(d=>d.classList.remove('on'));
+    sec.classList.toggle('lightbg',st>.5)}});
+  scenes.push(s);window.__story=s;
+  const upd=()=>{const sp=spOf();s.setProgress(sp);$('#stBar').style.width=sp*100+'%';
+   let cur='hero';CH.forEach(c=>{const on=sp>=c.a-.015&&sp<=c.b+.015;if(sp>=c.a-.06)cur=c.id;const el=panels.find(x=>x.dataset.ch===c.id);el&&el.classList.toggle('on',on)});
+   nav.forEach(b=>b.classList.toggle('on',b.dataset.go===cur));
+   if(sec.getBoundingClientRect().bottom>80){const night=sp<.15;hdr.classList.toggle('dark',night);hdr.classList.toggle('solid',!night&&scrollY>10)}};
+  onScroll(upd);upd()}
+ else sec.classList.add('static');
  /* 商品篩選 */
  $$('#homeChips .chip').forEach(c=>c.onclick=()=>{$$('#homeChips .chip').forEach(x=>x.classList.toggle('on',x===c));const t=c.dataset.t;
   $('#homeRail').innerHTML=db.products().filter(p=>!t||p.tier===t).map(card).join('');animate($('#homeRail'));$$('#homeRail .card').forEach(x=>x.classList.add('in'))});

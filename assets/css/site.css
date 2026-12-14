@@ -542,3 +542,72 @@ textarea.field{height:auto;padding:12px 14px;min-height:110px;resize:vertical}
 .mt{margin-top:30px}.mt2{margin-top:60px}
 .hide{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ═════════ 首頁滾動故事 ═════════ */
+.story{position:relative;height:880vh;background:var(--night)}
+.story.lightbg{background:var(--cream)}
+.st-stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.st-stick canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.st-stick .fallback{position:absolute;inset:0;background:center/cover no-repeat;opacity:.5}
+.st-panel{position:absolute;inset:0;z-index:2;display:flex;align-items:center;pointer-events:none;opacity:0;transform:translateY(30px);transition:opacity .6s var(--ease),transform .8s var(--ease)}
+.st-panel.on{opacity:1;transform:none}
+.st-panel.on a,.st-panel.on button{pointer-events:auto}
+.st-panel .wrap{width:100%}
+.st-panel .card{max-width:430px;background:rgba(255,247,234,.84);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(29,39,56,.08);border-radius:24px;padding:clamp(22px,2.6vw,36px);box-shadow:0 30px 80px -40px rgba(18,28,48,.35);color:var(--ink)}
+.st-panel .card .h2{font-size:clamp(28px,3vw,44px);margin:12px 0 14px}
+.st-panel .card p{color:var(--ink2);line-height:1.9;font-size:15px}
+.st-panel .card .link{display:inline-block;margin-top:18px}
+.ticks{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.ticks li{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.ticks li b{min-width:118px;font:600 14px/1.4 var(--serif);letter-spacing:.06em;color:var(--blue)}
+.ticks li span{color:var(--ink2)}
+.stp{list-style:none;margin:6px 0 0;padding:0;counter-reset:s}
+.stp li{counter-increment:s;position:relative;padding:12px 0 12px 44px;border-top:1px solid var(--line)}
+.stp li:before{content:"0" counter(s);position:absolute;left:0;top:13px;font:500 15px/1 var(--latin);color:var(--blue)}
+.stp li b{display:block;font:600 16px/1.5 var(--serif);letter-spacing:.06em}
+.stp li span{display:block;font-size:14px;line-height:1.75;color:var(--ink2);margin-top:2px}
+.ten{display:flex;align-items:center;gap:14px;margin:4px 0 10px}
+.ten b{font:500 86px/1 var(--latin);color:var(--blue);letter-spacing:-.02em}
+.ten span{font:600 16px/1.5 var(--serif);letter-spacing:.1em}
+.st-panel .note{font-size:12px!important;color:var(--mute)!important;margin-top:10px}
+/* 序幕 */
+.st-hero{align-items:flex-end;padding-bottom:clamp(60px,11vh,130px);color:var(--cream)}
+.st-hero .eyebrow{color:rgba(255,247,234,.7)}
+.st-hero h1{font:600 clamp(40px,5.4vw,86px)/1.1 var(--serif);letter-spacing:.06em;margin:14px 0 10px;text-shadow:0 10px 60px rgba(0,0,0,.3);max-width:9.5em}
+.st-hero h1 em{font-style:normal;color:var(--gold)}
+.st-hero .slogan{font:600 clamp(18px,1.8vw,26px)/1.5 var(--serif);letter-spacing:.24em;color:var(--gold);margin-bottom:26px}
+.st-hero .row,.st-outro .row{display:flex;gap:12px;flex-wrap:wrap}
+.st-hero .down{margin-top:28px;font-size:12.5px;letter-spacing:.24em;color:rgba(255,247,234,.6)}
+.st-hero .down:after{content:"";display:inline-block;width:1px;height:26px;margin-left:12px;vertical-align:middle;background:var(--gold);animation:pulse 1.6s infinite}
+.st-hero .hint{position:absolute;left:50%;top:20%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;font-size:12.5px;letter-spacing:.2em;color:rgba(255,247,234,.75);background:rgba(18,28,48,.45);backdrop-filter:blur(8px);border:1px solid rgba(255,247,234,.15);padding:9px 16px;border-radius:30px;transition:opacity .6s}
+.st-hero .hint i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:pulse 1.6s infinite}
+/* 結尾 */
+.st-outro .wrap{display:flex;flex-direction:column;align-items:flex-start}
+.slogan-big{font:600 clamp(36px,4.4vw,70px)/1.18 var(--serif);letter-spacing:.1em;margin:14px 0 26px;color:var(--ink)}
+/* 標籤、章節導覽、進度 */
+.st-lbls .lbl{z-index:3}
+.st-nav{position:absolute;right:clamp(14px,2.4vw,36px);top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:4px}
+.st-nav button{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:6px 0;color:var(--mute);font-size:12px;letter-spacing:.2em}
+.st-nav button span{opacity:0;transform:translateX(6px);transition:.4s var(--ease)}
+.st-nav button i{order:2;width:8px;height:8px;border-radius:50%;border:1px solid currentColor;transition:.4s var(--ease)}
+.st-nav button:hover span,.st-nav button.on span{opacity:1;transform:none}
+.st-nav button.on{color:var(--blue)}.st-nav button.on i{background:var(--blue);border-color:var(--blue);transform:scale(1.3)}
+.story:not(.lightbg) .st-nav button{color:rgba(255,247,234,.55)}.story:not(.lightbg) .st-nav button.on{color:var(--gold)}.story:not(.lightbg) .st-nav button.on i{background:var(--gold);border-color:var(--gold)}
+.st-bar{position:absolute;left:0;bottom:0;height:2px;width:100%;z-index:4;background:rgba(127,127,127,.15)}
+.st-bar b{display:block;height:100%;width:0;background:var(--gold)}
+.story.static{height:auto}.story.static .st-stick{position:relative;height:auto;overflow:visible}
+.story.static .st-panel{position:relative;opacity:1;transform:none;padding:80px 0}.story.static .st-nav,.story.static .st-bar{display:none}
+@media (max-width:900px){
+ .story{height:760vh}
+ .st-panel:not(.st-hero):not(.st-outro){align-items:flex-end;padding-bottom:18px}
+ .st-panel .card{max-width:none;padding:18px 20px;border-radius:20px}
+ .st-panel .card .h2{font-size:24px;margin:6px 0 8px}.st-panel .card .h2 br{display:none}
+ .st-panel .card p{font-size:13.5px;line-height:1.75}
+ .ticks{gap:0;margin-top:8px}.ticks li{padding:6px 0;font-size:12.5px}.ticks li b{min-width:92px;font-size:13px}
+ .stp li{padding:7px 0 7px 32px}.stp li:before{top:9px;font-size:13px}.stp li b{font-size:14px}.stp li span{font-size:12.5px;line-height:1.6}
+ .ten b{font-size:52px}.ten{margin:0 0 4px}
+ .st-panel .card .link{margin-top:8px;font-size:13px}
+ .st-hero{padding-bottom:40px}.st-hero h1{font-size:35px}.st-hero .hint{top:15%}
+ .st-nav{display:none}
+ .st-outro{align-items:flex-end;padding-bottom:40px}.slogan-big{font-size:38px;margin:8px 0 18px}
+}
