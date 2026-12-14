@@ -138,20 +138,21 @@ function onScroll(f){addEventListener('scroll',f,{passive:true});cleanups.push((
 
 const pages={};
 /* ── 首頁 ── */
+const PK3=()=>['oceanstar','modules','double'].map(id=>db.product(id)).filter(p=>p&&p.active!==false);
 const CUT_SOFT={ouying:1,wave:1,surge:1};
 pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
  return`
  <section class="pk" id="pk" data-ch="0">
   <div class="pk-stick" id="pkStick">
    <div class="pk-bg"></div><div class="pk-sh" id="pkSh"></div>
-   <div class="pk-row" id="pkRow">${P.map((p,i)=>`<button class="pk-it${CUT_SOFT[p.id]?' soft':''}" data-i="${i}" aria-label="${esc(p.name)}"><img src="img/cut/${p.id}.webp" alt="${esc(p.name)}" draggable="false"></button>`).join('')}</div>
+   <div class="pk-row" id="pkRow">${PK3().map((p,i)=>`<button class="pk-it${CUT_SOFT[p.id]?' soft':''}" data-i="${i}" aria-label="${esc(p.name)}"><img src="img/cut/${p.id}.webp" alt="${esc(p.name)}" draggable="false"></button>`).join('')}</div>
    <div class="pk-p pk-head on" data-ch="0"><span class="eyebrow">Sleepy Gulls ・ 鷗鷗睏家居</span>
     <h1>好好睡，是一件<em>認真</em>的事。</h1><p class="slogan">鷗鷗睏，侯哩侯侯啊睏。</p></div>
    <div class="pk-p pk-info on" data-ch="0">
     <div class="pk-sel"><button class="ar" id="pkPrev" aria-label="上一張">‹</button>
      <div><span class="tier" id="pkTier"></span><h2 id="pkName"></h2><p id="pkTag"></p><b id="pkPrice"></b></div>
      <button class="ar" id="pkNext" aria-label="下一張">›</button></div>
-    <div class="pk-dots" id="pkDots">${P.map((p,i)=>`<i data-i="${i}"></i>`).join('')}</div>
+    <div class="pk-dots" id="pkDots">${PK3().map((p,i)=>`<i data-i="${i}"></i>`).join('')}</div>
     <div class="row"><a class="btn btn-dark" id="pkBuy" href="#/shop" data-cur="選購">選購這張 ${I.arrow}</a><button class="btn btn-line" id="pkGo">往下看這張床 ↓</button></div></div>
    <div class="pk-p pk-card" data-ch="1"><div class="in" id="pkC1"></div></div>
    <div class="pk-p pk-card" data-ch="2"><div class="in" id="pkC2"></div></div>
@@ -201,7 +202,7 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
  ${footer()}`};
 pages.home.after=()=>{
  /* 首頁開頭：先選床墊，往下一段一段看這張床的 舒適／耐用／全無毒／拆解 */
- {const sec=$('#pk'),P=db.products(),its=$$('.pk-it',sec),dots=$$('#pkDots i'),nav=$$('#pkNav button'),panels=$$('.pk-p',sec),hdr=$('#hdr');
+ {const sec=$('#pk'),P=PK3(),its=$$('.pk-it',sec),dots=$$('#pkDots i'),nav=$$('#pkNav button'),panels=$$('.pk-p',sec),hdr=$('#hdr');
   const LAST=4;let sel=0,ch=0,anim=false,lockT=0;
   const LC={tencel:'#FFFFFF',latex:'#FBF0CF',memory:'#D9EEF2',foam:'#EDEFF2',module:'#CFE6F6',mini:'#F3F3EE',spring:'#E6E9EE',honey:'#F1E7C8',edge:'#D8DCE2',aps:'#3A4150'};
   const fill=()=>{const p=P[sel],LI=SG3D.LAYER_INFO,sup=p.layers.find(x=>x==='spring'||x==='honey');
@@ -241,7 +242,7 @@ pages.home.after=()=>{
   let idle=0;const sc=()=>{upd();clearTimeout(idle);idle=setTimeout(()=>{if(anim||tx!=null||!pinned())return;const sp=spOf();if(sp>=.995)return;const v=near()/LAST;if(Math.abs(v-sp)>.004)glide(topOf(near()),600)},170)};
   sec.addEventListener('wheel',wheel,{passive:false});sec.addEventListener('touchstart',ts,{passive:true});sec.addEventListener('touchmove',tm,{passive:false});sec.addEventListener('touchend',te,{passive:true});
   addEventListener('keydown',key);addEventListener('scroll',sc,{passive:true});cleanups.push(()=>{removeEventListener('keydown',key);removeEventListener('scroll',sc)});
-  pick(Math.max(0,P.findIndex(p=>!CUT_SOFT[p.id])));upd();window.__pk={pick,glide,topOf,near}}
+  pick(0);upd();window.__pk={pick,glide,topOf,near}}
  /* 商品篩選 */
  $$('#homeChips .chip').forEach(c=>c.onclick=()=>{$$('#homeChips .chip').forEach(x=>x.classList.toggle('on',x===c));const t=c.dataset.t;
   $('#homeRail').innerHTML=db.products().filter(p=>!t||p.tier===t).map(card).join('');animate($('#homeRail'));$$('#homeRail .card').forEach(x=>x.classList.add('in'))});
