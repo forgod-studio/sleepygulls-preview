@@ -144,16 +144,13 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
  return`
  <section class="pk" id="pk" data-ch="0">
   <div class="pk-stick" id="pkStick">
-   <div class="pk-bg"></div><div class="pk-sh" id="pkSh"></div>
-   <div class="pk-row" id="pkRow">${PK3().map((p,i)=>`<button class="pk-it${CUT_SOFT[p.id]?' soft':''}" data-i="${i}" aria-label="${esc(p.name)}"><img src="img/cut/${p.id}.webp" alt="${esc(p.name)}" draggable="false"></button>`).join('')}</div>
-   <div class="pk-p pk-head on" data-ch="0"><span class="eyebrow">Sleepy Gulls ・ 鷗鷗睏家居</span>
-    <h1>好好睡，是一件<em>認真</em>的事。</h1><p class="slogan">鷗鷗睏，侯哩侯侯啊睏。</p></div>
-   <div class="pk-p pk-info on" data-ch="0">
-    <div class="pk-sel"><button class="ar" id="pkPrev" aria-label="上一張">‹</button>
-     <div><span class="tier" id="pkTier"></span><h2 id="pkName"></h2><p id="pkTag"></p><b id="pkPrice"></b></div>
-     <button class="ar" id="pkNext" aria-label="下一張">›</button></div>
-    <div class="pk-dots" id="pkDots">${PK3().map((p,i)=>`<i data-i="${i}"></i>`).join('')}</div>
-    <div class="row"><a class="btn btn-dark" id="pkBuy" href="#/shop" data-cur="選購">選購這張 ${I.arrow}</a><button class="btn btn-line" id="pkGo">往下看這張床 ↓</button></div></div>
+   <div class="pk-img sea"><img src="img/os-sea.webp" alt="小鷗站在海洋之星床墊上，月光照著海面"></div>
+   <div class="pk-img studio"><img src="img/os-studio.webp" alt="海洋之星床墊"></div>
+   <div class="pk-p pk-hero on" data-ch="0"><span class="eyebrow">Sleepy Gulls ・ 鷗鷗睏家居</span>
+    <h1>好好睡，<br>是一件<em>認真</em>的事。</h1><p class="slogan">鷗鷗睏，侯哩侯侯啊睏。</p>
+    <p class="sub"><b id="pkName"></b><span id="pkTier"></span><i id="pkTag"></i><u id="pkPrice"></u></p>
+    <div class="row"><a class="btn btn-light" id="pkBuy" href="#/shop" data-cur="選購">選購海洋之星 ${I.arrow}</a><a class="btn btn-ghost-light" href="#/shop">看其他床墊</a></div>
+    <button class="down" id="pkGo">往下滑，看這張床 ↓</button></div>
    <div class="pk-p pk-card" data-ch="1"><div class="in" id="pkC1"></div></div>
    <div class="pk-p pk-card" data-ch="2"><div class="in" id="pkC2"></div></div>
    <div class="pk-p pk-card" data-ch="3"><div class="in" id="pkC3"></div></div>
@@ -202,11 +199,11 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
  ${footer()}`};
 pages.home.after=()=>{
  /* 首頁開頭：先選床墊，往下一段一段看這張床的 舒適／耐用／全無毒／拆解 */
- {const sec=$('#pk'),P=PK3(),its=$$('.pk-it',sec),dots=$$('#pkDots i'),nav=$$('#pkNav button'),panels=$$('.pk-p',sec),hdr=$('#hdr');
+ {const sec=$('#pk'),P=PK3().slice(0,1),its=$$('.pk-it',sec),dots=$$('#pkDots i'),nav=$$('#pkNav button'),panels=$$('.pk-p',sec),hdr=$('#hdr');
   const LAST=4;let sel=0,ch=0,anim=false,lockT=0;
   const LC={tencel:'#FFFFFF',latex:'#FBF0CF',memory:'#D9EEF2',foam:'#EDEFF2',module:'#CFE6F6',mini:'#F3F3EE',spring:'#E6E9EE',honey:'#F1E7C8',edge:'#D8DCE2',aps:'#3A4150'};
   const fill=()=>{const p=P[sel],LI=SG3D.LAYER_INFO,sup=p.layers.find(x=>x==='spring'||x==='honey');
-   $('#pkTier').textContent=p.tier+'・'+p.line;$('#pkName').textContent=p.name;$('#pkTag').textContent=p.tagline;$('#pkPrice').innerHTML=nt(db.priceOf(p,p.sizes[0].id))+'<small> 起</small>';$('#pkBuy').href='#/product/'+p.id;
+   $('#pkTier').textContent=p.line;$('#pkName').textContent=p.name;$('#pkTag').textContent=p.tagline;$('#pkPrice').innerHTML=nt(db.priceOf(p,p.sizes[0].id))+'<small> 起</small>';$('#pkBuy').href='#/product/'+p.id;
    $('#pkC1').innerHTML=`<span class="eyebrow">01 ・ 舒適</span><h2>${esc(p.name)}，<br>為什麼躺起來舒服？</h2><ol class="pts">${p.points.slice(0,3).map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol>`;
    $('#pkC2').innerHTML=`<span class="eyebrow">02 ・ 耐用</span><h2>用得久，<br>是做出來的。</h2><div class="ten"><b>${p.warranty}</b><span>年<br>全床保固*</span></div><ol class="pts">${[sup&&LI[sup],p.layers.includes('edge')&&LI.edge,{n:'四十年製床工廠',d:'正港台灣製造，接單後才開始製作。'}].filter(Boolean).map(x=>`<li><b>${x.n}</b><span>${x.d}</span></li>`).join('')}</ol><p class="note">*實際範圍依各床款保固條款。</p>`;
    $('#pkC3').innerHTML=`<span class="eyebrow">03 ・ 全無毒</span><h2>全無毒，<br>是什麼意思？</h2><p>看不見的地方，也不隨便。貼著皮膚的表布、中間的用料、防蟎處理，每一層都選經過檢驗的材料。</p><ul class="cer">${CERTS.map(c=>`<li><img src="${c.img}" alt=""><b>${c.n}</b><span>${c.s}</span></li>`).join('')}</ul><a class="link" href="#/certs">完整認證說明 →</a>`;
@@ -222,15 +219,15 @@ pages.home.after=()=>{
   const glide=(to,ms=950)=>{anim=true;const from=scrollY,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;scrollTo(0,from+(to-from)*e);if(k<1)requestAnimationFrame(f);else{lockT=performance.now()+380;anim=false}})(t0)};
   const step=dir=>{if(anim)return true;const j=near()+dir;if(j<0)return false;if(j>LAST)return false;glide(topOf(j));return true};
   const upd=()=>{const c=near();if(c!==ch||!sec.dataset.r){ch=c;sec.dataset.r=1;sec.dataset.ch=c;panels.forEach(x=>x.classList.toggle('on',+x.dataset.ch===c));nav.forEach((b,i)=>b.classList.toggle('on',i===c))}
-   if(sec.getBoundingClientRect().bottom>80){hdr.classList.remove('dark');hdr.classList.toggle('solid',scrollY>10)}};
+   const inS=sec.getBoundingClientRect().bottom>80;hdr.classList.toggle('dark',inS);hdr.classList.toggle('solid',!inS&&scrollY>10)};
   its.forEach((el,i)=>el.onclick=()=>{if(ch===0)pick(i)});dots.forEach((el,i)=>el.onclick=()=>pick(i));
-  $('#pkPrev').onclick=()=>pick(sel-1);$('#pkNext').onclick=()=>pick(sel+1);$('#pkGo').onclick=()=>glide(topOf(1));
+  $('#pkGo').onclick=()=>glide(topOf(1));
   nav.forEach((b,i)=>b.onclick=()=>glide(topOf(i)));
   /* 一段一段：電腦用滾輪／鍵盤，手機用滑動。最後一段往下才回到一般捲動 */
   const wheel=e=>{if(!pinned()||Math.abs(e.deltaY)<Math.abs(e.deltaX))return;const dir=e.deltaY>0?1:-1,k=near();
    if(k===LAST&&dir>0&&!anim&&spOf()>=.985)return;if(k===0&&dir<0&&!anim)return;e.preventDefault();if(anim||performance.now()<lockT||Math.abs(e.deltaY)<4)return;step(dir)};
   const key=e=>{if(!pinned()||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key;
-   if(ch===0&&k==='ArrowRight'){pick(sel+1);return}if(ch===0&&k==='ArrowLeft'){pick(sel-1);return}
+   
    const dir=(k==='ArrowDown'||k==='PageDown'||k===' ')?1:(k==='ArrowUp'||k==='PageUp')?-1:0;if(!dir)return;if(near()===LAST&&dir>0)return;if(near()===0&&dir<0)return;e.preventDefault();step(dir)};
   let tx=null,ty=null,ax=0;
   const ts=e=>{if(!pinned()||e.target.closest('a,.btn,.ar,.pk-dots,.pk-nav')){tx=null;return}tx=e.touches[0].clientX;ty=e.touches[0].clientY;ax=0};
@@ -238,7 +235,7 @@ pages.home.after=()=>{
    if(!ax&&Math.hypot(dx,dy)>8)ax=Math.abs(dx)>Math.abs(dy)?1:2;
    if(ax===2&&near()===LAST&&dy<0&&spOf()>=.985){tx=null;return}if(ax===2&&near()===0&&dy>0){tx=null;return}e.cancelable&&e.preventDefault()};
   const te=e=>{if(tx==null||anim)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
-   if(ax===1&&ch===0&&Math.abs(dx)>34){pick(sel+(dx<0?1:-1));return}if(ax===2&&Math.abs(dy)>30)step(dy<0?1:-1)};
+   if(ax===2&&Math.abs(dy)>30)step(dy<0?1:-1)};
   let idle=0;const sc=()=>{upd();clearTimeout(idle);idle=setTimeout(()=>{if(anim||tx!=null||!pinned())return;const sp=spOf();if(sp>=.995)return;const v=near()/LAST;if(Math.abs(v-sp)>.004)glide(topOf(near()),600)},170)};
   sec.addEventListener('wheel',wheel,{passive:false});sec.addEventListener('touchstart',ts,{passive:true});sec.addEventListener('touchmove',tm,{passive:false});sec.addEventListener('touchend',te,{passive:true});
   addEventListener('keydown',key);addEventListener('scroll',sc,{passive:true});cleanups.push(()=>{removeEventListener('keydown',key);removeEventListener('scroll',sc)});
