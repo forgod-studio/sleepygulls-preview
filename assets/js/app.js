@@ -50,9 +50,9 @@ function shell(){
  <div class="loader" id="loader"><div class="c"><img class="lgo" src="img/logo-white.png" alt="鷗鷗睏"><div class="w sr">鷗鷗睏</div><div class="bar"><i id="lbar"></i></div></div></div>
  ${ribbonOff?'':`<div class="ribbon" id="ribbon">預覽版｜<b>商品價格為示意</b>，會員與訂單資料只存在這台裝置，不會真的扣款。<button aria-label="關閉" id="rbx">×</button></div>`}
  <header class="hdr ${ribbonOff?'':'with-ribbon'}" id="hdr"><div class="wrap in">${LOGO}
-  <nav class="nav" id="nav"><a href="#/shop">床墊選購</a><a href="#/about">品牌故事</a><a href="#/certs">無毒認證</a><a href="#/journal">睡眠新知</a><a href="#/homes">客戶的家</a><a href="#/stores">門市</a><a href="#/faq">常見問題</a></nav>
+  <nav class="nav" id="nav"><a href="#/shop">床墊選購</a><a href="#/about">品牌故事</a><a href="#/certs">無毒認證</a><a href="#/journal">睡眠新知</a><a href="#/homes">真實開箱</a><a href="#/stores">門市</a><a href="#/faq">常見問題</a></nav>
   <div class="icons"><a class="ic" href="#/account" aria-label="會員中心" data-cur="會員">${I.user}</a><button class="ic" id="cartBtn" aria-label="購物車">${I.bag}<span class="badge" id="badge">0</span></button><button class="ic burger" id="burger" aria-label="選單">${I.menu}</button></div></div></header>
- <div class="mnav" id="mnav"><button class="x" id="mnx">×</button>${['shop:床墊選購','about:品牌故事','certs:無毒認證','journal:睡眠新知','homes:客戶的家','stores:門市與預約','faq:常見問題','account:會員中心'].map((x,i)=>{const[a,b]=x.split(':');return`<a href="#/${a}" style="transition-delay:${.1+i*.05}s">${b}</a>`}).join('')}</div>
+ <div class="mnav" id="mnav"><button class="x" id="mnx">×</button>${['shop:床墊選購','about:品牌故事','certs:無毒認證','journal:睡眠新知','homes:真實開箱','stores:門市與預約','faq:常見問題','account:會員中心'].map((x,i)=>{const[a,b]=x.split(':');return`<a href="#/${a}" style="transition-delay:${.1+i*.05}s">${b}</a>`}).join('')}</div>
  <main id="view"></main>
  <div class="scrim" id="scrim"></div>
  <aside class="drawer" id="drawer" aria-label="購物車"><div class="hd"><h3>購物車</h3><button id="dx">×</button></div><div class="bd" id="cartBody"></div><div class="ft" id="cartFoot"></div></aside>
@@ -189,7 +189,7 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
 
  <section class="sec"><div class="wrap"><div class="manifesto">
   <div class="pic clip"><img src="${D.img.family}" alt="鷗鷗睏家族" loading="lazy"><div class="tag rv rv-d3"><b>40 年</b>以床墊為起點的堅持</div></div>
-  <div><span class="eyebrow rv">Sleepy Gulls Story</span><h2 class="h2 split">客戶的家，<br>最好的展示間。</h2>
+  <div><span class="eyebrow rv">Sleepy Gulls Story</span><h2 class="h2 split">四十年床墊世家，<br>全家一起做。</h2>
    <p class="lead rv">以床墊為起點，擁有四十年的歷史，年輕的鷗老闆接手後打造全新品牌「鷗鷗睏家居」，專注打造全無毒防蟎床墊。鷗老闆全家投入，把家庭的溫暖與專業，帶給每一位客戶。</p>
    <p class="mt rv"><a class="link" href="#/about">閱讀品牌故事 →</a></p></div></div>
   <div class="stats">${[[40,'年','製床經驗'],[10,'年','全床保固*'],[15,'天','下單到完成（7–15 工作天）'],[4,'間','門市・可試躺']].map(([n,u,t],i)=>`<div class="stat rv rv-d${i}"><b data-count="${n}"><i>0</i><sup>${u}</sup></b><span>${t}</span></div>`).join('')}</div></div></section>
@@ -213,7 +213,7 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
  <section class="sec dark" style="padding-top:clamp(60px,8vw,120px)"><div class="wrap event" id="eventBox"></div></section>
 
  <section class="sec"><div class="wrap">
-  <div class="sec-head"><div><span class="eyebrow rv">The best showroom</span><h2 class="h2 split">客戶的家。</h2></div><a class="link rv" href="#/homes">看全部 →</a></div>
+  <div class="sec-head"><div><span class="eyebrow rv">Real deliveries</span><h2 class="h2 split">這麼多人，<br>把鷗鷗睏帶回家。</h2><p class="lead rv" style="margin-top:14px">每一張，都是真實送到客人家裡的照片。</p></div><a class="link rv" href="#/homes">看更多真實開箱 →</a></div>
   <div class="wall" id="homeGrid">${D.homes.bed.map((x,i)=>[x,D.homes.sofa[i],D.homes.cabinet[i]]).flat().filter(Boolean).map((s,i)=>`<i class="rv rv-d${i%4}"><img src="${s}" alt="" loading="lazy" draggable="false"></i>`).join('')}</div></div></section>
 
  <section class="sec sand"><div class="wrap">
@@ -504,7 +504,7 @@ pages.about=()=>`<section class="page-top"><div class="wrap"><div class="crumb">
   <p class="lead rv mt">我們更創新設計一張床墊、兩種躺感，讓伴侶之間不再需要妥協，各自找到最適合的舒適睡眠。選擇鷗鷗睏，讓我們陪您一起入睡、安心到天亮。</p></div></div></section>
  <section class="sec sand"><div class="wrap split2"><div class="mask"><img src="${D.img.craft}" alt="MIT 匠心工藝" loading="lazy"></div><div><span class="eyebrow rv">Craft</span><h2 class="h2 split">MIT 匠心工藝，<br>四十年卓越見證。</h2>
   <p class="lead rv">以床墊為起點，擁有四十年的歷史，年輕的鷗老闆接手後打造全新品牌「鷗鷗睏家居」，專注於打造全無毒防蟎床墊。力求通過精湛工藝與精選原料，賦予床墊無可取代的質感，每一處細節皆為極致睡眠而生。</p></div></div></section>
- <section class="sec"><div class="wrap split2"><div><span class="eyebrow rv">Home</span><h2 class="h2 split">不只床墊，<br>一站完成你的家。</h2><p class="lead rv">鷗鷗睏不僅提供床墊、沙發，還提供各式家具。從柔軟舒適的床墊到實用的衣櫃、桌椅，透過多色搭配，輕鬆打造不同風格，享受無毒、環保、安全、美觀、理想中的居家空間。</p><p class="mt rv"><a class="btn btn-line" href="#/homes">看客戶的家 ${I.arrow}</a></p></div>
+ <section class="sec"><div class="wrap split2"><div><span class="eyebrow rv">Home</span><h2 class="h2 split">不只床墊，<br>一站完成你的家。</h2><p class="lead rv">鷗鷗睏不僅提供床墊、沙發，還提供各式家具。從柔軟舒適的床墊到實用的衣櫃、桌椅，透過多色搭配，輕鬆打造不同風格，享受無毒、環保、安全、美觀、理想中的居家空間。</p><p class="mt rv"><a class="btn btn-line" href="#/homes">看真實開箱 ${I.arrow}</a></p></div>
   <div class="wall sm">${[...D.homes.sofa.slice(0,8),...D.homes.cabinet.slice(0,8)].map((s,i)=>`<i class="rv rv-d${i%4}"><img src="${s}" alt="" loading="lazy" draggable="false"></i>`).join('')}</div></div></section>
  <section class="sec dark"><div class="wrap split2"><div class="mask"><img src="${D.img.sign}" alt="鷗鷗睏家居招牌" loading="lazy"></div><div><span class="eyebrow rv">Family</span><h2 class="h2 split">溫暖您的家。</h2><p class="lead rv">鷗老闆全家投入鷗鷗睏家居，共同建立發展品牌，家庭成員相互支持、鼓勵，共同面對挑戰並分享喜悅。家庭團結與合作精神融入到鷗鷗睏的經營，成為溫暖而充滿關愛的品牌文化。</p></div></div></section>
  <section class="sec dark" style="padding-top:0"><div class="wrap"><div class="film" id="film" data-cur="播放"><video src="media/brandfilm.mp4" poster="img/brandfilm-poster.webp" playsinline preload="none"></video><div class="play"><span>PLAY</span></div><div class="cap">鷗鷗睏・品牌形象</div></div></div></section>${footer()}`;
@@ -531,9 +531,9 @@ pages.article=(q,slug)=>{const a=D.articles.find(a=>a.slug===slug);if(!a)return 
  <section class="wrap"><article class="article"><div class="cover mask"><img src="${a.cover}" alt=""></div>${html}<p class="src">原文：<a class="link" href="${a.src}" target="_blank" rel="noopener">鷗鷗睏官網</a></p>
  <div class="box mt2" style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap"><div><span class="small">下一篇</span><h3 class="h3" style="margin-top:4px">${esc(nx.title)}</h3></div><a class="btn btn-dark" href="#/journal/${nx.slug}">繼續閱讀 ${I.arrow}</a></div></article></section>${footer()}`};
 
-/* ── 客戶的家 ── */
+/* ── 真實開箱── */
 pages.homes=(q)=>{const t=q.get('t')||'bed';const N={bed:'床墊、床架',sofa:'沙發、茶几',cabinet:'餐桌、衣櫃'};
- return`<section class="page-top"><div class="wrap"><div class="crumb"><a href="#/">首頁</a> / 客戶的家</div><span class="eyebrow">The best showroom is the client's home</span><h1 class="h1 split">客戶的家，<br>最好的展示間。</h1></div></section>
+ return`<section class="page-top"><div class="wrap"><div class="crumb"><a href="#/">首頁</a> / 真實開箱</div><span class="eyebrow">Real deliveries, real homes</span><h1 class="h1 split">這麼多人，<br>把鷗鷗睏帶回家。</h1><p class="lead" style="margin-top:18px">每一張，都是真實送到客人家裡的照片。</p></div></section>
  <section class="wrap" style="padding-bottom:120px"><div class="bar"><div class="chips">${Object.entries(N).map(([k,v])=>`<a class="chip ${k===t?'on':''}" href="#/homes?t=${k}" style="display:inline-flex;align-items:center">${v}</a>`).join('')}</div><span class="small">鷗鷗睏客戶實際配送安置照片</span></div>
  <div class="wall" id="hg">${D.homes[t].map((s,i)=>`<i class="rv rv-d${i%4}"><img src="${s}" alt="" loading="lazy" draggable="false"></i>`).join('')}</div></section>${footer()}`};
 
@@ -577,7 +577,7 @@ async function route(){if(busy){again=true;return}const r=parse();let key=r.name
  if(!first){busy=true;await curtain(true)}
  destroyScenes();closeAll();$('#view').innerHTML=page(r.q,r.arg);scrollTo(0,0);
  $$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#/'+r.name));
- document.title=({home:'鷗鷗睏家居 Sleepy Gulls｜全無毒床墊・四十年製床工廠',shop:'床墊選購｜鷗鷗睏',about:'品牌故事｜鷗鷗睏',certs:'無毒認證｜鷗鷗睏',journal:'睡眠新知｜鷗鷗睏',article:'睡眠新知｜鷗鷗睏',stores:'門市｜鷗鷗睏',faq:'常見問題｜鷗鷗睏',account:'會員中心｜鷗鷗睏',checkout:'結帳｜鷗鷗睏',book:'預約試躺｜鷗鷗睏',homes:'客戶的家｜鷗鷗睏',product:(db.product(r.arg)||{}).name+'｜鷗鷗睏'})[key]||'鷗鷗睏家居';
+ document.title=({home:'鷗鷗睏家居 Sleepy Gulls｜全無毒床墊・四十年製床工廠',shop:'床墊選購｜鷗鷗睏',about:'品牌故事｜鷗鷗睏',certs:'無毒認證｜鷗鷗睏',journal:'睡眠新知｜鷗鷗睏',article:'睡眠新知｜鷗鷗睏',stores:'門市｜鷗鷗睏',faq:'常見問題｜鷗鷗睏',account:'會員中心｜鷗鷗睏',checkout:'結帳｜鷗鷗睏',book:'預約試躺｜鷗鷗睏',homes:'真實開箱｜鷗鷗睏',product:(db.product(r.arg)||{}).name+'｜鷗鷗睏'})[key]||'鷗鷗睏家居';
  page.after&&page.after(r.q,r.arg);bindFooter();animate($('#view'));dispatchEvent(new Event('scroll'));
  if(!first){await curtain(false);busy=false}first=false;if(again){again=false;route()}}
 function curtain(cover){return new Promise(res=>{const p=$('#cpath'),c=$('#curtain');const t0=performance.now(),D=cover?650:700;c.classList.toggle('on',cover);
