@@ -70,13 +70,13 @@ function labelTex(base){const c=cv(LW,LH),x=c.getContext('2d'),t=tex(c,{an:16});
   put(ims[0],455,300);put(ims[1],790,320);put(ims[2],1075,360);
   /* 藍綠帶 */
   const g=x.createLinearGradient(half,0,LW,0);g.addColorStop(0,'#0E6670');g.addColorStop(.5,'#137783');g.addColorStop(1,'#0F6a74');x.fillStyle=g;x.fillRect(half,0,half,LH);
-  if(ims[3]){const w=half*.74,h=w*ims[3].naturalHeight/ims[3].naturalWidth;x.save();x.filter='brightness(1.15)';x.drawImage(ims[3],half+(half-w)/2,(LH-h)/2-10,w,h);x.restore()}
+  if(ims[3]){const w=half*.86,h=w*ims[3].naturalHeight/ims[3].naturalWidth;x.save();x.drawImage(ims[3],half+(half-w)/2,(LH-h)/2-10,w,h);x.restore()}
   /* 布紋與縫線 */
   x.globalAlpha=.06;for(let y=0;y<LH;y+=3){x.fillStyle=y%6?'#000':'#fff';x.fillRect(0,y,LW,1)}x.globalAlpha=1;
   x.strokeStyle='rgba(0,0,0,.16)';x.lineWidth=3;x.strokeRect(1.5,1.5,LW-3,LH-3);x.beginPath();x.moveTo(half,0);x.lineTo(half,LH);x.stroke();
   t.needsUpdate=true};
  draw([]);
- Promise.all(['c-reach.webp','c-greenfirst.webp','c-tencel.webp','logo-white.png'].map(f=>img(base+f))).then(draw);
+ Promise.all(['c-reach.webp','c-greenfirst.webp','c-tencel.webp','label-logo.png'].map(f=>img(base+f))).then(draw);
  return t}
 
 /* ── 幾何 ── */
