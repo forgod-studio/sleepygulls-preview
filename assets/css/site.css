@@ -891,3 +891,9 @@ textarea.field{height:auto;padding:12px 14px;min-height:110px;resize:vertical}
  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%),linear-gradient(0deg,transparent 0,#000 12%,#000 90%,transparent 100%);-webkit-mask-composite:source-in;
  mask-image:linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%),linear-gradient(0deg,transparent 0,#000 12%,#000 90%,transparent 100%);mask-composite:intersect}
 @media(max-width:900px){.pk-img.mv .bx{-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 14%);mask-image:linear-gradient(0deg,transparent 0,#000 14%);-webkit-mask-composite:source-over;mask-composite:add}}
+/* 開場 v4.2：細膩的底片顆粒，讓 3D 畫面不那麼「假」 */
+.pk-stick:before{content:"";position:absolute;inset:-50%;z-index:1;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:pkgrain .9s steps(5) infinite}
+@keyframes pkgrain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+@media(prefers-reduced-motion:reduce){.pk-stick:before{animation:none}}
+.pk-p,.pk-nav{z-index:2}

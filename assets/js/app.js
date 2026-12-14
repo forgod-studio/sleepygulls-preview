@@ -144,8 +144,8 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
  return`
  <section class="pk" id="pk" data-ch="0">
   <div class="pk-stick" id="pkStick">
-   <div class="pk-img sea"><div class="bx"><img src="img/os-sea.webp?v=5" alt="床墊漂在月光下的海面上"><video id="pkSeaV" muted loop playsinline preload="none" poster="img/os-sea.webp?v=5"></video><div class="pet" id="pkPet"><span class="pet-hint">點點小鷗</span></div></div></div>
-   <div class="pk-img mv"><div class="bx"><canvas class="fr" id="pkFilm" width="1280" height="720" role="img" aria-label="鷗鷗睏床墊：轉到正面、靠近看標章、再一層一層拆開"></canvas><i style="left:40.4%;top:10.6%;--d:0ms">1</i><i style="left:40.6%;top:22.4%;--d:90ms">2</i><i style="left:40.6%;top:29.4%;--d:180ms">3</i><i style="left:40.6%;top:41.2%;--d:270ms">4</i><i style="left:40.2%;top:58%;--d:360ms">5</i><i style="left:40.4%;top:79.5%;--d:450ms">6</i></div></div>
+   <div class="pk-img sea"><div class="bx"><img src="img/os-sea.webp?v=6" alt="床墊漂在月光下的海面上"><video id="pkSeaV" muted loop playsinline preload="none" poster="img/os-sea.webp?v=6"></video><div class="pet" id="pkPet"><span class="pet-hint">點點小鷗</span></div></div></div>
+   <div class="pk-img mv"><div class="bx"><canvas class="fr" id="pkFilm" width="1440" height="810" role="img" aria-label="鷗鷗睏床墊：轉到正面、靠近看標章、再一層一層拆開"></canvas><i style="left:40.4%;top:10.6%;--d:0ms">1</i><i style="left:40.6%;top:22.4%;--d:90ms">2</i><i style="left:40.6%;top:29.4%;--d:180ms">3</i><i style="left:40.6%;top:41.2%;--d:270ms">4</i><i style="left:40.2%;top:58%;--d:360ms">5</i><i style="left:40.4%;top:79.5%;--d:450ms">6</i></div></div>
    <div class="pk-p pk-hero on" data-ch="0"><span class="eyebrow">Sleepy Gulls ・ 鷗鷗睏家居</span>
     <h1>好好睡，<br>是一件<em>認真</em>的事。</h1><p class="slogan">鷗鷗睏，侯哩侯侯啊睏。</p>
     <ul class="pk-three"><li><b>舒適</b><span>身體被好好接住</span></li><li><b>全無毒</b><span>認證標章看得見</span></li><li><b>耐用</b><span>全床十年保固*</span></li></ul>
@@ -238,20 +238,20 @@ pages.home.after=()=>{
   addEventListener('keydown',key);addEventListener('scroll',sc,{passive:true});cleanups.push(()=>{removeEventListener('keydown',key);removeEventListener('scroll',sc)});
   pick(0);upd();/* 逐格影片：每滑一步就播一段真的在動的畫面 */
   const mkSeq=(cv,base,n,first,fps=26)=>{const c=cv.getContext('2d'),im=[];let cur=0,tg=0,raf=0,lt=0,started=false;
-   const draw=()=>{let i=Math.round(cur),x=im[i];for(let k=0;k<n&&!(x&&x.complete&&x.naturalWidth);k++){i=Math.max(0,i-1);x=im[i]}if(x&&x.complete&&x.naturalWidth)c.drawImage(x,0,0,cv.width,cv.height)};
-   const load=()=>{if(started)return;started=true;for(let i=0;i<n;i++){const x=new Image();x.onload=()=>{if(i===Math.round(cur))draw()};x.src=`${base}/${String(i).padStart(3,'0')}.webp`;im[i]=x}};
+   const ok=x=>x&&x.complete&&x.naturalWidth;const draw=()=>{let i=Math.floor(cur),x=im[i];for(let k=0;k<n&&!ok(x);k++){i=Math.max(0,i-1);x=im[i]}if(!ok(x))return;c.globalAlpha=1;c.drawImage(x,0,0,cv.width,cv.height);const f=cur-Math.floor(cur),y=im[Math.floor(cur)+1];if(i===Math.floor(cur)&&f>.02&&ok(y)){c.globalAlpha=f;c.drawImage(y,0,0,cv.width,cv.height);c.globalAlpha=1}};
+   const load=()=>{if(started)return;started=true;for(let i=0;i<n;i++){const x=new Image();x.onload=()=>{if(i===Math.round(cur))draw()};x.src=`${base}/${String(i).padStart(3,'0')}.webp?v=2`;im[i]=x}};
    const f0=new Image();f0.onload=()=>{if(!started||!im[Math.round(cur)]?.complete)c.drawImage(f0,0,0,cv.width,cv.height)};f0.src=first;
    const tick=now=>{raf=0;if(!cv.isConnected)return;const dt=Math.min(.25,(now-lt)/1000||.016);lt=now;const d=tg-cur,st=dt*fps;if(Math.abs(d)<=st){cur=tg;draw();return}cur+=Math.sign(d)*st;draw();raf=requestAnimationFrame(tick)};
-   return{load,to(f){tg=Math.max(0,Math.min(n-1,f));load();if(!raf){lt=performance.now();raf=requestAnimationFrame(tick)}},set(f){cur=tg=f;draw()}}};
-  const fseq=mkSeq($('#pkFilm'),'img/seq/film',176,'img/seq/film/000.webp',40);
+   return{get cur(){return cur},get tg(){return tg},load,to(f){tg=Math.max(0,Math.min(n-1,f));load();if(!raf){lt=performance.now();raf=requestAnimationFrame(tick)}},set(f){cur=tg=f;draw()}}};
+  const fseq=mkSeq($('#pkFilm'),'img/seq/film',176,'img/seq/film/000.webp?v=2',40);
   const STOP=[0,39,84,175];let filmAt=0;
-  const seaV=$('#pkSeaV');let seaOn=false;const seaGo=()=>{if(seaOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;seaOn=true;seaV.src='img/os-sea.mp4?v=5';seaV.addEventListener('playing',()=>seaV.classList.add('on'),{once:true});seaV.play().catch(()=>{})};
+  const seaV=$('#pkSeaV');let seaOn=false;const seaGo=()=>{if(seaOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;seaOn=true;seaV.src='img/os-sea.mp4?v=6';seaV.addEventListener('playing',()=>seaV.classList.add('on'),{once:true});seaV.play().catch(()=>{})};
   const seqSync=()=>{const c=+sec.dataset.ch||0;if(Math.abs(c-filmAt)>1)fseq.set(STOP[c+(c>filmAt?-1:1)]);fseq.to(STOP[c]);filmAt=c;if(seaOn){c===0?seaV.play().catch(()=>{}):seaV.pause()}};
   setTimeout(()=>{if(sec.isConnected)seaGo()},600);
-  new MutationObserver(seqSync).observe(sec,{attributes:true,attributeFilter:['data-ch']});
+  new MutationObserver(seqSync).observe(sec,{attributes:true,attributeFilter:['data-ch']});if(+sec.dataset.ch){filmAt=+sec.dataset.ch;fseq.set(STOP[filmAt]);fseq.load()}
   setTimeout(()=>{if(sec.isConnected)fseq.load()},1800);
   if(window.SGPet){const pet=SGPet.mount($('#pkPet'));if(pet){const sync=()=>pet.pause(sec.dataset.ch!=='0');new MutationObserver(sync).observe(sec,{attributes:true,attributeFilter:['data-ch']});sync()}}
-  window.__pk={pick,glide,topOf,near}}
+  window.__pk={pick,glide,topOf,near,fseq}}
  /* 商品篩選 */
  $$('#homeChips .chip').forEach(c=>c.onclick=()=>{$$('#homeChips .chip').forEach(x=>x.classList.toggle('on',x===c));const t=c.dataset.t;
   $('#homeRail').innerHTML=db.products().filter(p=>!t||p.tier===t).map(card).join('');animate($('#homeRail'));$$('#homeRail .card').forEach(x=>x.classList.add('in'))});
