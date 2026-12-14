@@ -144,8 +144,8 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
  return`
  <section class="pk" id="pk" data-ch="0">
   <div class="pk-stick" id="pkStick">
-   <div class="pk-img sea"><img src="img/os-sea.webp" alt="小鷗站在海洋之星床墊上，月光照著海面"></div>
-   <div class="pk-img studio"><img src="img/os-studio.webp" alt="海洋之星床墊"></div>
+   <div class="pk-img sea"><div class="bx"><img src="img/os-sea.webp?v=4" alt="海洋之星床墊漂在月光下的海面上"><video id="pkSeaV" muted loop playsinline preload="none" poster="img/os-sea.webp?v=4"></video><div class="pet" id="pkPet"><span class="pet-hint">點點小鷗</span></div></div></div>
+   <div class="pk-img studio"><canvas class="fr" id="pkOrb" width="1280" height="720" role="img" aria-label="海洋之星床墊"></canvas></div>
    <div class="pk-img xpl"><div class="bx"><img src="img/os-explode.webp?v=2" alt="海洋之星床墊結構拆開圖"><i style="left:40.1%;top:13.9%;--d:0ms">1</i><i style="left:39.5%;top:23.6%;--d:90ms">2</i><i style="left:39.5%;top:28.6%;--d:180ms">3</i><i style="left:40.2%;top:38.2%;--d:270ms">4</i><i style="left:39.4%;top:52.8%;--d:360ms">5</i><i style="left:39.3%;top:68%;--d:450ms">6</i></div></div>
    <div class="pk-p pk-hero on" data-ch="0"><span class="eyebrow">Sleepy Gulls ・ 鷗鷗睏家居</span>
     <h1>好好睡，<br>是一件<em>認真</em>的事。</h1><p class="slogan">鷗鷗睏，侯哩侯侯啊睏。</p>
@@ -242,7 +242,22 @@ pages.home.after=()=>{
   let idle=0;const sc=()=>{upd();clearTimeout(idle);idle=setTimeout(()=>{if(anim||tx!=null||!pinned())return;const sp=spOf();if(sp>=.995)return;const v=near()/LAST;if(Math.abs(v-sp)>.004)glide(topOf(near()),600)},170)};
   sec.addEventListener('wheel',wheel,{passive:false});sec.addEventListener('touchstart',ts,{passive:true});sec.addEventListener('touchmove',tm,{passive:false});sec.addEventListener('touchend',te,{passive:true});
   addEventListener('keydown',key);addEventListener('scroll',sc,{passive:true});cleanups.push(()=>{removeEventListener('keydown',key);removeEventListener('scroll',sc)});
-  pick(0);upd();window.__pk={pick,glide,topOf,near}}
+  pick(0);upd();/* 逐格影片：每滑一步就播一段真的在動的畫面 */
+  const mkSeq=(cv,base,n,first)=>{const c=cv.getContext('2d'),im=[];let cur=0,tg=0,raf=0,lt=0,started=false;
+   const draw=()=>{let i=Math.round(cur),x=im[i];for(let k=0;k<n&&!(x&&x.complete&&x.naturalWidth);k++){i=Math.max(0,i-1);x=im[i]}if(x&&x.complete&&x.naturalWidth)c.drawImage(x,0,0,cv.width,cv.height)};
+   const load=()=>{if(started)return;started=true;for(let i=0;i<n;i++){const x=new Image();x.onload=()=>{if(i===Math.round(cur))draw()};x.src=`${base}/${String(i).padStart(3,'0')}.webp`;im[i]=x}};
+   const f0=new Image();f0.onload=()=>{if(!started||!im[Math.round(cur)]?.complete)c.drawImage(f0,0,0,cv.width,cv.height)};f0.src=first;
+   const tick=now=>{raf=0;if(!cv.isConnected)return;const dt=Math.min(.1,(now-lt)/1000||.016);lt=now;const d=tg-cur,st=dt*26;if(Math.abs(d)<=st){cur=tg;draw();return}cur+=Math.sign(d)*st;draw();raf=requestAnimationFrame(tick)};
+   return{load,to(f){tg=Math.max(0,Math.min(n-1,f));load();if(!raf){lt=performance.now();raf=requestAnimationFrame(tick)}},set(f){cur=tg=f;draw()}}};
+  const orb=mkSeq($('#pkOrb'),'img/seq/orbit',50,'img/os-studio.webp');
+  const ORB=[0,0,24,49,49];
+  const seaV=$('#pkSeaV');let seaOn=false;const seaGo=()=>{if(seaOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;seaOn=true;seaV.src='img/os-sea.mp4';seaV.addEventListener('playing',()=>seaV.classList.add('on'),{once:true});seaV.play().catch(()=>{})};
+  const seqSync=()=>{const c=+sec.dataset.ch||0;orb.to(ORB[c]);if(seaOn){c===0?seaV.play().catch(()=>{}):seaV.pause()}};
+  setTimeout(()=>{if(sec.isConnected)seaGo()},600);
+  new MutationObserver(seqSync).observe(sec,{attributes:true,attributeFilter:['data-ch']});
+  setTimeout(()=>{if(sec.isConnected)orb.load()},1800);
+  if(window.SGPet){const pet=SGPet.mount($('#pkPet'));if(pet){const sync=()=>pet.pause(sec.dataset.ch!=='0');new MutationObserver(sync).observe(sec,{attributes:true,attributeFilter:['data-ch']});sync()}}
+  window.__pk={pick,glide,topOf,near}}
  /* 商品篩選 */
  $$('#homeChips .chip').forEach(c=>c.onclick=()=>{$$('#homeChips .chip').forEach(x=>x.classList.toggle('on',x===c));const t=c.dataset.t;
   $('#homeRail').innerHTML=db.products().filter(p=>!t||p.tier===t).map(card).join('');animate($('#homeRail'));$$('#homeRail .card').forEach(x=>x.classList.add('in'))});
