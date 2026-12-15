@@ -47,7 +47,7 @@ const VALUES=[['舒適耐用','四十年製床經驗的工廠，從彈簧、泡�
 function shell(){
  const ribbonOff=sessionStorage.getItem('sg_rb')==='0';
  document.body.insertAdjacentHTML('afterbegin',`
- <div class="loader" id="loader"><div class="c"><img class="lgo" src="img/logo-white.png" alt="鷗鷗睏"><div class="w sr">鷗鷗睏</div><div class="bar"><i id="lbar"></i></div></div></div>
+ <div class="loader" id="loader"><div class="c"><img class="lgo" src="img/logo-white.png" alt="鷗鷗睏"></div></div>
  ${ribbonOff?'':`<div class="ribbon" id="ribbon">預覽版｜<b>商品價格為示意</b>，會員與訂單資料只存在這台裝置，不會真的扣款。<button aria-label="關閉" id="rbx">×</button></div>`}
  <header class="hdr ${ribbonOff?'':'with-ribbon'}" id="hdr"><div class="wrap in">${LOGO}
   <nav class="nav" id="nav"><a href="#/shop">床墊選購</a><a href="#/about">品牌故事</a><a href="#/certs">無毒認證</a><a href="#/journal">睡眠新知</a><a href="#/homes">真實開箱</a><a href="#/stores">門市</a><a href="#/faq">常見問題</a></nav>
@@ -595,9 +595,8 @@ addEventListener('click',e=>{const a=e.target.closest('a[href^="#/"]');if(a&&a.g
 
 /* 啟動 */
 shell();
-const bar=$('#lbar');let pr=0;const iv=setInterval(()=>{pr=Math.min(90,pr+Math.random()*18);bar.style.width=pr+'%'},120);
 route();
-let ld=0;const done=()=>{if(ld++)return;clearInterval(iv);bar.style.width='100%';setTimeout(()=>$('#loader').classList.add('done'),350)};
+let ld=0;const done=()=>{if(ld++)return;setTimeout(()=>$('#loader').classList.add('done'),350)};
 if(document.readyState==='complete')setTimeout(done,900);else{addEventListener('load',()=>setTimeout(done,600));setTimeout(done,2600)}
 window.SG_KB={FAQ,CERTS,STORE_INFO,priceOf:(p,s)=>db.priceOf(p,s)};
 })();
