@@ -10,7 +10,7 @@ const low=()=>(navigator.hardwareConcurrency||4)<4;
 
 /* ── 尺寸（公尺）── */
 const W=1.88,D=1.52,R=.07;
-const BAND_H=.052,BAND_B=.022,BASE=.012,NB=4;
+const BAND_H=.052,BAND_B=.0245,BASE=.012,NB=4;
 const HB=BASE+NB*BAND_H;            /* 針織側帶頂 */
 const QH=.075,QB=.024;               /* 鋪棉頂 */
 const LABEL_X=-W/2+.34;
@@ -37,16 +37,26 @@ function quiltMaps(){const N=512,hf=new Float32Array(N*N),n1=noise(N,N,4),n2=noi
   const ln=Math.min(fa,1-fa,fb,1-fb)*256;if(ln<3.2){const along=(fa<.02||fa>.98)?b:a;if(((along*256/7)|0)%2===0)h-=.08*(1-ln/3.2)}
   hf[j*N+i]=h*.9+n1[j*N+i]*.06+n2[j*N+i]*.04}
  return{map:colorTex(hf,N,N,v=>{const k=.74+.26*Math.min(1,v*1.2);return[k*238,k*238,k*234]},[4,4]),normal:normalTex(hf,N,N,7,[4,4])}}
-function knitMaps(){const N=256,hf=new Float32Array(N*N),n1=noise(N,N,4),n2=noise(N,N,32),fl=new Float32Array(N*N);
- for(let j=0;j<N;j++)for(let i=0;i<N;i++){const col=(i/16)|0,dir=col%2?1:-1,t=(j+dir*(i%16)*1.1)/5.333;
-  const rib=.5+.5*Math.sin(2*Math.PI*t),edge=Math.min(i%16,16-i%16)/8;hf[j*N+i]=rib*.7*(.55+.45*Math.min(1,edge*2))+n1[j*N+i]*.3;
-  fl[j*N+i]=n1[j*N+i]*.6+n2[j*N+i]*.4}
- return{map:colorTex(hf,N,N,(v,i)=>{const k=.11+.17*v+.12*fl[i]*fl[i];return[k*255,k*255,k*258]},[10,10]),normal:normalTex(hf,N,N,3.2,[10,10])}}
+function knitMaps(){const N=256,hf=new Float32Array(N*N),n1=noise(N,N,4),n2=noise(N,N,16),n3=noise(N,N,64),fl=new Float32Array(N*N),P=32,Q=12.8;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const tri=Math.abs(i%P-P/2),t=(j+tri*1.15)/Q,rib=Math.pow(.5+.5*Math.sin(2*Math.PI*t),1.3),o=j*N+i;
+  hf[o]=rib*.62+n1[o]*.22+n2[o]*.16;fl[o]=n1[o]*.3+n2[o]*.4+n3[o]*.3}
+ return{map:colorTex(hf,N,N,(v,i)=>{const k=.085+.4*v*(.35+1.0*fl[i]);return[k*252,k*252,k*256]},[7.7,7.7]),normal:normalTex(hf,N,N,1.5,[7.7,7.7])}}
 function smoothFabric(){const N=256,n=noise(N,N,8),hf=n.map(v=>v*.5);return normalTex(hf,N,N,1.2,[10,10])}
+/* 真的鼓起來的菱格鋪棉頂面 */
+function quiltGeo(seg){const w=W-2*QB,d=D-2*QB,r=R-QB,nz=Math.round(seg*d/w),g=new T.PlaneGeometry(w,d,seg,nz);g.rotateX(-Math.PI/2);
+ const p=g.attributes.position,uv=g.attributes.uv,col=new Float32Array(p.count*3),CX=.198,CZ=.217,ix=w/2-r,iz=d/2-r;
+ for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i),e;const ax=Math.abs(x),az=Math.abs(z);
+  if(ax>ix&&az>iz){const dx=ax-ix,dz=az-iz,l=Math.hypot(dx,dz);if(l>r){x=Math.sign(x)*(ix+dx/l*r);z=Math.sign(z)*(iz+dz/l*r)}e=r-Math.min(l,r)}else e=Math.min(w/2-ax,d/2-az);
+  const a=x/CX+z/CZ+.5,b=x/CX-z/CZ+.5,fa=a-Math.floor(a),fb=b-Math.floor(b),puff=Math.pow(Math.sin(Math.PI*fa)*Math.sin(Math.PI*fb),.5),ed=ss(e/.06);
+  p.setXYZ(i,x,.021*puff*ed,z);uv.setXY(i,x,z);const k=lerp(1,.58+.42*Math.min(1,puff*1.7),ed);col[i*3]=col[i*3+1]=col[i*3+2]=k}
+ g.setAttribute('color',new T.BufferAttribute(col,3));g.computeVertexNormals();return g}
+function goldText(){const c=cv(1024,128),x=c.getContext('2d'),g=x.createLinearGradient(0,20,0,108);g.addColorStop(0,'#F3DFA6');g.addColorStop(.5,'#D6B26E');g.addColorStop(1,'#B58F47');
+ x.fillStyle=g;x.font='500 92px "Cormorant Garamond","Times New Roman",Georgia,serif';x.textBaseline='middle';const str='OCEAN STAR';let tw=0;const sp=14;for(const ch of str)tw+=x.measureText(ch).width+sp;
+ let px=(1024-tw+sp)/2;for(const ch of str){x.fillText(ch,px,68);px+=x.measureText(ch).width+sp}return tex(c,{an:16})}
 function latexMaps(){const N=256,hf=new Float32Array(N*N).fill(1);
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i%32)-16,y=(j%32)-16,ox=((i/32|0)+(j/32|0))%2?0:0,r=Math.hypot(x,y);if(r<4.5)hf[j*N+i]=Math.max(0,r/4.5)*.6}
  return{normal:normalTex(hf,N,N,3,[22,22])}}
-function gridMap(){const c=cv(128,128),x=c.getContext('2d');x.fillStyle='#2b3038';x.fillRect(0,0,128,128);x.strokeStyle='#4a515c';x.lineWidth=5;
+function gridMap(){const c=cv(128,128),x=c.getContext('2d');x.fillStyle='#59606d';x.fillRect(0,0,128,128);x.strokeStyle='#818a99';x.lineWidth=5;
  for(let k=0;k<=128;k+=32){x.beginPath();x.moveTo(k,0);x.lineTo(k,128);x.stroke();x.beginPath();x.moveTo(0,k);x.lineTo(128,k);x.stroke()}return tex(c,{rep:[30,30]})}
 function pocketMap(){const c=cv(64,256),x=c.getContext('2d');x.fillStyle='#F1F0EB';x.fillRect(0,0,64,256);x.strokeStyle='rgba(150,150,145,.55)';x.lineWidth=4;
  for(const y of[40,128,216]){x.beginPath();x.moveTo(0,y);x.lineTo(64,y);x.stroke()}return tex(c)}
@@ -69,7 +79,7 @@ function labelTex(base){const c=cv(LW,LH),x=c.getContext('2d'),t=tex(c,{an:16});
   const put=(im,y,w)=>{if(!im)return;const h=w*im.naturalHeight/im.naturalWidth;x.save();x.globalCompositeOperation='multiply';x.drawImage(im,cx-w/2,y,w,h);x.restore();return h};
   put(ims[0],455,300);put(ims[1],790,320);put(ims[2],1075,360);
   /* 藍綠帶 */
-  const g=x.createLinearGradient(half,0,LW,0);g.addColorStop(0,'#0E6670');g.addColorStop(.5,'#137783');g.addColorStop(1,'#0F6a74');x.fillStyle=g;x.fillRect(half,0,half,LH);
+  const g=x.createLinearGradient(half,0,LW,0);g.addColorStop(0,'#0B6483');g.addColorStop(.5,'#0F7191');g.addColorStop(1,'#0C6786');x.fillStyle=g;x.fillRect(half,0,half,LH);
   if(ims[3]){const w=half*.86,h=w*ims[3].naturalHeight/ims[3].naturalWidth;x.save();x.drawImage(ims[3],half+(half-w)/2,(LH-h)/2-10,w,h);x.restore()}
   /* 布紋與縫線 */
   x.globalAlpha=.06;for(let y=0;y<LH;y+=3){x.fillStyle=y%6?'#000':'#fff';x.fillRect(0,y,LW,1)}x.globalAlpha=1;
@@ -90,7 +100,7 @@ function piping(w,d,r,y,inset,rad){const pts=rrShape(w-2*inset,d-2*inset,r-inset
 function bandInset(y){const k=clamp((y-BASE)/BAND_H,0,NB-1e-4),yy=(k-Math.floor(k))*BAND_H,m=Math.min(yy,BAND_H-yy);if(m>=BAND_B)return 0;const t=1-m/BAND_B;return BAND_B*(1-Math.sqrt(Math.max(0,1-t*t)))}
 
 /* ── 一整張床墊（主體與倒影各一份）── */
-function buildMattress(M){
+function buildMattress(M,mirror){
  const g=new T.Group(),L=[];
  /* 內層（拆開時出現），由下而上 */
  const layer=(obj,y0,h)=>{const o=new T.Group();o.add(obj);o.userData={y0,h};g.add(o);L.push(o);return o};
@@ -114,36 +124,38 @@ function buildMattress(M){
  let y=0;const add=(o,h)=>{const l=layer(o,y,h);o.position.y=0;l.position.y=y;y+=h;return l};
  add(bottom,BASE);add(coilsG,coilsG.userData.h);add(miniG,.03);add(memory,.025);add(latex,.031);
  /* 鋪棉頂（第一層）*/
- const top=new T.Group();const q=new T.Mesh(slab(W,D,QH,R,QB,10),[M.quilt,M.border]);q.castShadow=q.receiveShadow=true;top.add(q);
+ const top=new T.Group();const q=new T.Mesh(slab(W,D,QH,R,QB,10),[M.border,M.border]);q.castShadow=q.receiveShadow=true;top.add(q);
+ if(!mirror){const qt=new T.Mesh(quiltGeo(low()?200:320),M.quilt);qt.position.y=QH+.0004;qt.castShadow=qt.receiveShadow=true;top.add(qt)}
  top.add(new T.Mesh(piping(W,D,R,QH-.008,.011,.0055),M.pipe));top.add(new T.Mesh(piping(W,D,R,.006,.009,.0055),M.pipe));
  const lt=layer(top,HB,QH);
  /* 外殼：針織側帶＋滾邊＋標章 */
  const shell=new T.Group();
  for(let i=0;i<NB;i++){const b=new T.Mesh(slab(W,D,BAND_H,R,BAND_B,9),[M.knitCap,M.knit]);b.position.y=BASE+i*BAND_H;b.castShadow=b.receiveShadow=true;shell.add(b)}
- for(let i=0;i<=NB;i++)shell.add(new T.Mesh(piping(W,D,R,BASE+i*BAND_H,BAND_B*.62,.0065),M.pipe));
+ for(let i=0;i<=NB;i++)shell.add(new T.Mesh(piping(W,D,R,BASE+i*BAND_H,BAND_B*.72,.0048),M.pipe));
  const base=new T.Mesh(slab(W-.01,D-.01,BASE+.004,R,.004,2),M.pipe);shell.add(base);
  /* 標章：沿著側帶起伏縫上 */
  /* 標章拉直、平貼，像舊版影片一樣橫跨下面三條側帶 */
  const lh=3*BAND_H-.004,lw=lh*LW/LH,lg=new T.PlaneGeometry(lw,lh);lg.translate(0,BASE+.002+lh/2,D/2+.0045);
  const label=new T.Mesh(lg,M.label);label.position.x=LABEL_X;label.castShadow=true;shell.add(label);
+ const nm=new T.Mesh(new T.PlaneGeometry(.5,.0625),M.gold);nm.position.set(.42,BASE+1.5*BAND_H,D/2+.004);shell.add(nm);
  g.add(shell);
  return{g,L,shell,top:lt,label}}
 
 /* ── 攝影棚環境光（給布料反光）── */
-function studioEnv(R){const s=new T.Scene();s.add(new T.Mesh(new T.BoxGeometry(20,10,20),new T.MeshBasicMaterial({color:'#0a1428',side:T.BackSide})));
+function studioEnv(R){const s=new T.Scene();s.add(new T.Mesh(new T.BoxGeometry(20,10,20),new T.MeshBasicMaterial({color:'#0c1c40',side:T.BackSide})));
  const box=(w,h,pos,rot,c)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));m.position.set(...pos);m.rotation.set(...rot);s.add(m)};
  box(6,4,[0,4.9,0],[Math.PI/2,0,0],new T.Color(3.2,3.1,3));      /* 頂燈 */
  box(1.4,5,[-6,2,2],[0,Math.PI/2,0],new T.Color(2.2,2.1,2));     /* 左長條 */
  box(1.2,4,[6,1.6,-3],[0,-Math.PI/2,0],new T.Color(.9,1.4,2.6)); /* 右後冷光 */
- box(5,2,[0,1.5,9.9],[0,Math.PI,0],new T.Color(.6,.6,.62));       /* 前方補光 */
+ box(5,2,[0,1.5,9.9],[0,Math.PI,0],new T.Color(1.2,1.2,1.25));       /* 前方補光 */
  const pm=new T.PMREMGenerator(R),rt=pm.fromScene(s,.035);pm.dispose();return rt.texture}
 
 /* ── 鏡頭關鍵格（p = 0 海上 … 3 拆開）── */
 const KEY=[
- {pos:[3.6,1.9,4.9],tgt:[0,.2,0],yaw:-.95,ex:0},
- {pos:[2.68,1.32,3.42],tgt:[0,.1,0],yaw:-.32,ex:0},
+ {pos:[3.0,1.9,5.0],tgt:[0,.2,0],yaw:-.8,ex:0},
+ {pos:[2.2,1.5,3.8],tgt:[.05,.1,0],yaw:.06,ex:0},
  {pos:[LABEL_X+.4,.27,D/2+.8],tgt:[LABEL_X+.06,.12,D/2],yaw:0,ex:0},
- {pos:[3.05,2.55,3.75],tgt:[0,.46,0],yaw:-.42,ex:1}];
+ {pos:[2.6,2.6,4.1],tgt:[0,.46,0],yaw:-.12,ex:1}];
 const V3=a=>new T.Vector3(a[0],a[1],a[2]);
 
 class Mattress3D{
@@ -155,13 +167,14 @@ class Mattress3D{
   const S=this.S=new T.Scene();S.environment=studioEnv(Rn);
   this.cam=new T.PerspectiveCamera(30,1,.05,60);
   /* 材質 */
-  const q=quiltMaps(),k=knitMaps(),sf=smoothFabric(),lx=latexMaps(),env=.55;
+  const k=knitMaps(),sf=smoothFabric(),lx=latexMaps(),env=.6;
   const M=this.M={
-   quilt:new T.MeshPhysicalMaterial({map:q.map,normalMap:q.normal,normalScale:new T.Vector2(1.6,1.6),roughness:.9,sheen:.55,sheenRoughness:.5,sheenColor:new T.Color('#ffffff'),envMapIntensity:env}),
-   border:new T.MeshPhysicalMaterial({color:'#EEEDE8',normalMap:sf,normalScale:new T.Vector2(.5,.5),roughness:.8,sheen:.9,sheenRoughness:.4,sheenColor:new T.Color('#fff'),envMapIntensity:env}),
-   knit:new T.MeshPhysicalMaterial({map:k.map,normalMap:k.normal,normalScale:new T.Vector2(1.4,1.4),roughness:.9,sheen:1,sheenRoughness:.5,sheenColor:new T.Color('#b4bdcc'),envMapIntensity:env}),
+   quilt:new T.MeshPhysicalMaterial({color:'#FAFAF8',vertexColors:true,normalMap:sf,normalScale:new T.Vector2(.3,.3),roughness:.93,sheen:.5,sheenRoughness:.6,sheenColor:new T.Color('#ffffff'),envMapIntensity:env}),
+   gold:new T.MeshStandardMaterial({map:goldText(),transparent:true,metalness:.55,roughness:.38,emissive:new T.Color('#D6B26E'),emissiveIntensity:.25,envMapIntensity:1.2}),
+   border:new T.MeshPhysicalMaterial({color:'#F6F6F4',normalMap:sf,normalScale:new T.Vector2(.2,.2),roughness:.9,sheen:.6,sheenRoughness:.5,sheenColor:new T.Color('#fff'),envMapIntensity:env}),
+   knit:new T.MeshPhysicalMaterial({map:k.map,normalMap:k.normal,normalScale:new T.Vector2(1,1),roughness:.95,sheen:.5,sheenRoughness:.7,sheenColor:new T.Color('#9a9ca4'),envMapIntensity:.45}),
    knitCap:new T.MeshStandardMaterial({color:'#2a2e35',roughness:.95}),
-   pipe:new T.MeshPhysicalMaterial({color:'#0b0c0f',roughness:.42,clearcoat:.3,clearcoatRoughness:.5,envMapIntensity:.8}),
+   pipe:new T.MeshStandardMaterial({color:'#08090b',roughness:.62,envMapIntensity:.6}),
    label:new T.MeshPhysicalMaterial({map:null,emissive:new T.Color('#ffffff'),emissiveIntensity:.22,roughness:.55,sheen:.35,sheenColor:new T.Color('#fff'),envMapIntensity:.5}),
    grid:new T.MeshStandardMaterial({map:gridMap(),roughness:.95}),
    pocket:new T.MeshPhysicalMaterial({map:pocketMap(),roughness:.85,sheen:.6,sheenColor:new T.Color('#fff'),envMapIntensity:env}),
@@ -173,19 +186,19 @@ class Mattress3D{
   /* 主體＋倒影 */
   this.root=new T.Group();S.add(this.root);
   this.A=buildMattress(M);this.root.add(this.A.g);
-  this.B=buildMattress(M);this.B.g.scale.y=-1;this.root.add(this.B.g);this.B.g.traverse(o=>{o.castShadow=false});
+  this.B=buildMattress(M,true);this.B.g.scale.y=-1;this.root.add(this.B.g);this.B.g.traverse(o=>{o.castShadow=false});
   /* 地板（半透明，透出倒影）＋接觸陰影 */
   const fl=cv(256,256),fx=fl.getContext('2d'),gr=fx.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,'#fff');gr.addColorStop(.55,'#bbb');gr.addColorStop(1,'#000');fx.fillStyle=gr;fx.fillRect(0,0,256,256);
-  this.floor=new T.Mesh(new T.PlaneGeometry(16,16),new T.MeshStandardMaterial({color:'#0b1a33',roughness:.45,transparent:true,opacity:.9,alphaMap:tex(fl,{srgb:false}),depthWrite:false}));
+  this.floor=new T.Mesh(new T.PlaneGeometry(16,16),new T.MeshStandardMaterial({color:'#0a1b40',roughness:.4,transparent:true,opacity:.93,alphaMap:tex(fl,{srgb:false}),depthWrite:false}));
   this.floor.rotation.x=-Math.PI/2;this.floor.receiveShadow=true;this.floor.renderOrder=1;S.add(this.floor);
   const sh=cv(128,128),sx=sh.getContext('2d'),sg=sx.createRadialGradient(64,64,10,64,64,64);sg.addColorStop(0,'rgba(0,0,0,.9)');sg.addColorStop(1,'rgba(0,0,0,0)');sx.fillStyle=sg;sx.fillRect(0,0,128,128);
   this.cs=new T.Mesh(new T.PlaneGeometry(W+.7,D+.7),new T.MeshBasicMaterial({map:tex(sh),transparent:true,depthWrite:false,opacity:.75}));this.cs.rotation.x=-Math.PI/2;this.cs.position.y=.002;this.cs.renderOrder=2;S.add(this.cs);
   /* 燈 */
-  S.add(new T.HemisphereLight('#a9c2ee','#0a1428',.5));
-  const key=this.key=new T.DirectionalLight('#F2F5FF',2.3);key.position.set(-2.6,4.6,3.2);key.castShadow=true;
-  key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-2.4,right:2.4,top:2.4,bottom:-2.4,near:.5,far:14});key.shadow.bias=-.0004;key.shadow.normalBias=.02;key.shadow.radius=6;S.add(key);
-  const rim=new T.DirectionalLight('#7FAEFF',2.8);rim.position.set(3,2.2,-4);S.add(rim);
-  const fill=new T.DirectionalLight('#ffffff',.35);fill.position.set(3,1,5);S.add(fill);
+  S.add(new T.HemisphereLight('#e6ecff','#1a2238',.45));
+  const key=this.key=new T.DirectionalLight('#FFFFFF',2.3);key.position.set(-3.6,3.1,2.4);key.castShadow=true;
+  key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-2.4,right:2.4,top:2.4,bottom:-2.4,near:.5,far:14});key.shadow.bias=-.0004;key.shadow.normalBias=.02;key.shadow.radius=12;S.add(key);
+  const rim=new T.DirectionalLight('#9FC0FF',1.3);rim.position.set(3,2.2,-4);S.add(rim);
+  const fill=new T.DirectionalLight('#ffffff',.7);fill.position.set(3,1,5);S.add(fill);
   /* 層號（金色點）*/
   this.dots=[...Array(6)].map((_,i)=>{const d=document.createElement('i');d.textContent=i+1;host.appendChild(d);return d});
   this._mm=e=>{this.tmx=e.clientX/innerWidth*2-1;this.tmy=e.clientY/innerHeight*2-1};addEventListener('pointermove',this._mm,{passive:true});
@@ -195,7 +208,7 @@ class Mattress3D{
  }
  resize(){const w=this.host.clientWidth,h=this.host.clientHeight;if(!w||!h)return;this.w=w;this.h=h;this.R.setSize(w,h,false);this.cam.aspect=w/h;this.narrow=w<=900;
   this.cam.fov=this.narrow?Math.min(52,30*1.6/(w/h)):30;
-  if(this.narrow)this.cam.setViewOffset(w,h,0,h*.2,w,h);else this.cam.setViewOffset(w,h,-w*.17,0,w,h);this.cam.updateProjectionMatrix()}
+  if(this.narrow)this.cam.setViewOffset(w,h,0,h*.2,w,h);else this.cam.setViewOffset(w,h,-w*.19,0,w,h);this.cam.updateProjectionMatrix()}
  progress(){const r=this.sec.getBoundingClientRect(),span=r.height-innerHeight;return clamp(-r.top/span)*3}
  pose(p){const i=Math.min(2,Math.floor(p)),f=p-i,a=KEY[i],b=KEY[i+1],e=f;
   return{pos:V3(a.pos).lerp(V3(b.pos),e),tgt:V3(a.tgt).lerp(V3(b.tgt),e),yaw:lerp(a.yaw,b.yaw,e),ex:lerp(a.ex,b.ex,ss(e))}}
@@ -205,7 +218,7 @@ class Mattress3D{
    const sv=1-ss(ex*2.4);S.shell.visible=sv>.01;S.shell.scale.set(1+.05*(1-sv),1,1+.05*(1-sv));
    S.shell.position.y=-.02*(1-sv)}
   const sv=1-ss(ex*2.4);this.fade.forEach(m=>{const tr=sv<.999;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}m.opacity=sv;m.depthWrite=sv>.6});
-  this.cs.material.opacity=.75*(1-ex*.55);this.cs.scale.setScalar(1+ex*.25)}
+  this.M.gold.opacity=sv;this.cs.material.opacity=.75*(1-ex*.55);this.cs.scale.setScalar(1+ex*.25)}
  loop(){if(this.dead)return;requestAnimationFrame(this.loop);const dt=Math.min(this.clock.getDelta(),.1);if(!this.vis||document.hidden)return;this.t+=dt;
   const tg=this.progress(),first=this.pp<0;this.pp=first?tg:this.pp+(tg-this.pp)*(1-Math.exp(-dt*6.5));if(Math.abs(tg-this.pp)<1e-4)this.pp=tg;
   this.mx+=(this.tmx-this.mx)*(1-Math.exp(-dt*3));this.my+=(this.tmy-this.my)*(1-Math.exp(-dt*3));
