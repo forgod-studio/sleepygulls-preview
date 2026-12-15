@@ -247,7 +247,7 @@ pages.home.after=()=>{
    return{get cur(){return cur},get tg(){return tg},load,to(f){tg=Math.max(0,Math.min(n-1,f));load();if(!raf){lt=performance.now();raf=requestAnimationFrame(tick)}},set(f){cur=tg=f;draw()}}};
   /* 開場影片：直接播原片（1080p），往下順播、往回用倒轉版，畫質與原片相同 */
   const mkVid=(f,r)=>{const T=[0,2.6,5.6,11.66],D=11.7,sfx=innerWidth<=900?'-m':'',RATE=2.4;let lp=0,act=f,raf=0,loaded=false,job=0,playing=false;
-   const load=()=>{if(loaded)return;loaded=true;f.src=`media/open-f${sfx}.mp4?v=2`;r.src=`media/open-r${sfx}.mp4?v=2`;f.preload=r.preload='auto';f.load();r.load()};
+   const load=()=>{if(loaded)return;loaded=true;f.src=`media/open-f${sfx}.mp4?v=3`;r.src=`media/open-r${sfx}.mp4?v=3`;f.preload=r.preload='auto';f.load();r.load()};
    const show=v=>{act=v;f.classList.toggle('on',v===f);r.classList.toggle('on',v===r)};
    const pos=()=>playing?(act===f?f.currentTime:D-r.currentTime):lp;
    const seek=(v,t)=>new Promise(res=>{t=Math.max(0,Math.min(D-.04,t));let done=false;const ok=()=>{if(done)return;done=true;v.removeEventListener('seeked',ok);res()};v.addEventListener('seeked',ok);const go=()=>{try{v.currentTime=t}catch(e){ok()}setTimeout(ok,1500)};if(v.readyState<1)v.addEventListener('loadedmetadata',go,{once:true});else go()});
