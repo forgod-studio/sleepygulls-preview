@@ -915,3 +915,7 @@ textarea.field{height:auto;padding:12px 14px;min-height:110px;resize:vertical}
 .pk[data-ch="1"] .pk-word b[data-ch="1"],.pk[data-ch="2"] .pk-word b[data-ch="2"],.pk[data-ch="3"] .pk-word b[data-ch="3"]{opacity:1;transform:translateY(-50%)}
 @media(max-width:900px){.pk-img.m3{inset:0;top:0;height:auto}.pk-img.m3:after{background:linear-gradient(0deg,rgba(5,11,26,.6) 0,transparent 45%)}
  .pk-word b{top:30%;font-size:22vw}.pk-img.m3 i{width:16px;height:16px;font-size:10px;line-height:16px;margin:-8px 0 0 4px;box-shadow:none}}
+/* v6：開場直接播原片（1080p 影片），不再用壓縮過的逐格圖 */
+.pk-img.mv video.fr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:none;background:transparent}
+.pk-img.mv video.fr.on{opacity:1}
+.pk-stick:before{opacity:.035}

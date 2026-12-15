@@ -147,7 +147,7 @@ pages.home=()=>{const P=db.products(),flag=P.filter(p=>p.tier!=='薄墊');
   <div class="pk-stick" id="pkStick">
    <div class="pk-img sea"><div class="bx"><img src="img/os-sea.webp?v=6" alt="床墊漂在月光下的海面上"><video id="pkSeaV" muted loop playsinline preload="none" poster="img/os-sea.webp?v=6"></video><div class="pet" id="pkPet"><span class="pet-hint">點點小鷗</span></div></div></div>
    ${M3D?`<div class="pk-glow" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div><div class="pk-word" aria-hidden="true"><b data-ch="1">COMFORT</b><b data-ch="2">NON-TOXIC</b><b data-ch="3">DURABLE</b></div><div class="pk-img m3" id="pk3d" role="img" aria-label="鷗鷗睏床墊 3D：轉到正面、靠近看標章、再一層一層拆開"></div>`:''}
-   <div class="pk-img mv"${M3D?' hidden':''}><div class="bx"><canvas class="fr" id="pkFilm" width="1440" height="810" role="img" aria-label="鷗鷗睏床墊：轉到正面、靠近看標章、再一層一層拆開"></canvas><i style="left:40.4%;top:10.6%;--d:0ms">1</i><i style="left:40.6%;top:22.4%;--d:90ms">2</i><i style="left:40.6%;top:29.4%;--d:180ms">3</i><i style="left:40.6%;top:41.2%;--d:270ms">4</i><i style="left:40.2%;top:58%;--d:360ms">5</i><i style="left:40.4%;top:79.5%;--d:450ms">6</i></div></div>
+   <div class="pk-img mv"${M3D?' hidden':''}><div class="bx"><video class="fr on" id="pkVF" muted playsinline preload="none" aria-label="鷗鷗睏床墊：轉到正面、靠近看標章、再一層一層拆開"></video><video class="fr" id="pkVR" muted playsinline preload="none" aria-hidden="true"></video><i style="left:40.4%;top:10.6%;--d:0ms">1</i><i style="left:40.6%;top:22.4%;--d:90ms">2</i><i style="left:40.6%;top:29.4%;--d:180ms">3</i><i style="left:40.6%;top:41.2%;--d:270ms">4</i><i style="left:40.2%;top:58%;--d:360ms">5</i><i style="left:40.4%;top:79.5%;--d:450ms">6</i></div></div>
    <div class="pk-p pk-hero on" data-ch="0"><span class="eyebrow">Sleepy Gulls ・ 鷗鷗睏家居</span>
     <h1>好好睡，<br>是一件<em>認真</em>的事。</h1><p class="slogan">鷗鷗睏，侯哩侯侯啊睏。</p>
     <ul class="pk-three"><li><b>舒適</b><span>身體被好好接住</span></li><li><b>全無毒</b><span>認證標章看得見</span></li><li><b>耐用</b><span>全床十年保固*</span></li></ul>
@@ -245,13 +245,23 @@ pages.home.after=()=>{
    const f0=new Image();f0.onload=()=>{if(!started||!im[Math.round(cur)]?.complete)c.drawImage(f0,0,0,cv.width,cv.height)};f0.src=first;
    const tick=now=>{raf=0;if(!cv.isConnected)return;const dt=Math.min(.25,(now-lt)/1000||.016);lt=now;const d=tg-cur,st=dt*fps;if(Math.abs(d)<=st){cur=tg;draw();return}cur+=Math.sign(d)*st;draw();raf=requestAnimationFrame(tick)};
    return{get cur(){return cur},get tg(){return tg},load,to(f){tg=Math.max(0,Math.min(n-1,f));load();if(!raf){lt=performance.now();raf=requestAnimationFrame(tick)}},set(f){cur=tg=f;draw()}}};
-  const fseq=M3D?{set(){},to(){},load(){}}:mkSeq($('#pkFilm'),'img/seq/film',176,'img/seq/film/000.webp?v=2',40);
+  /* 開場影片：直接播原片（1080p），往下順播、往回用倒轉版，畫質與原片相同 */
+  const mkVid=(f,r)=>{const T=[0,2.6,5.6,11.66],D=11.7,sfx=innerWidth<=900?'-m':'',RATE=2.4;let lp=0,act=f,raf=0,loaded=false,job=0,playing=false;
+   const load=()=>{if(loaded)return;loaded=true;f.src=`media/open-f${sfx}.mp4?v=1`;r.src=`media/open-r${sfx}.mp4?v=1`;f.preload=r.preload='auto';f.load();r.load()};
+   const show=v=>{act=v;f.classList.toggle('on',v===f);r.classList.toggle('on',v===r)};
+   const pos=()=>playing?(act===f?f.currentTime:D-r.currentTime):lp;
+   const seek=(v,t)=>new Promise(res=>{t=Math.max(0,Math.min(D-.04,t));let done=false;const ok=()=>{if(done)return;done=true;v.removeEventListener('seeked',ok);res()};v.addEventListener('seeked',ok);const go=()=>{try{v.currentTime=t}catch(e){ok()}setTimeout(ok,1500)};if(v.readyState<1)v.addEventListener('loadedmetadata',go,{once:true});else go()});
+   const run=async c=>{const id=++job;load();const p=pos(),goal=T[c];f.pause();r.pause();playing=false;lp=p;cancelAnimationFrame(raf);if(Math.abs(goal-p)<.04){lp=goal;return}
+    const fwd=goal>p,v=fwd?f:r,end=fwd?goal:D-goal;await seek(v,fwd?p:D-p);if(id!==job)return;show(v);v.playbackRate=RATE;playing=true;v.play().catch(()=>{});
+    const tick=()=>{if(id!==job||!v.isConnected)return;if(v.currentTime>=end-.03||v.ended){v.pause();playing=false;lp=goal;if(v.currentTime>end+.07)seek(v,end);seek(fwd?r:f,fwd?D-goal:goal);return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
+   return{load,to:run,set(c){job++;load();f.pause();r.pause();playing=false;lp=T[c];show(f);seek(f,T[c]);seek(r,D-T[c])}}};
+  const fseq=M3D?{set(){},to(){},load(){}}:mkVid($('#pkVF'),$('#pkVR'));
   if(M3D&&window.SGMat3D){const m=SGMat3D.mount($('#pk3d'),sec);if(m)cleanups.push(()=>m.dispose())}
-  const STOP=[0,39,84,175];let filmAt=0;
+  let filmAt=0;
   const seaV=$('#pkSeaV');let seaOn=false;const seaGo=()=>{if(seaOn||matchMedia('(prefers-reduced-motion:reduce)').matches)return;seaOn=true;seaV.src='img/os-sea.mp4?v=6';seaV.addEventListener('playing',()=>seaV.classList.add('on'),{once:true});seaV.play().catch(()=>{})};
-  const seqSync=()=>{const c=+sec.dataset.ch||0;if(Math.abs(c-filmAt)>1)fseq.set(STOP[c+(c>filmAt?-1:1)]);fseq.to(STOP[c]);filmAt=c;if(seaOn){c===0?seaV.play().catch(()=>{}):seaV.pause()}};
+  const seqSync=()=>{const c=+sec.dataset.ch||0;if(Math.abs(c-filmAt)>1)fseq.set(c+(c>filmAt?-1:1));fseq.to(c);filmAt=c;if(seaOn){c===0?seaV.play().catch(()=>{}):seaV.pause()}};
   setTimeout(()=>{if(sec.isConnected)seaGo()},600);
-  new MutationObserver(seqSync).observe(sec,{attributes:true,attributeFilter:['data-ch']});if(+sec.dataset.ch){filmAt=+sec.dataset.ch;fseq.set(STOP[filmAt]);fseq.load()}
+  new MutationObserver(seqSync).observe(sec,{attributes:true,attributeFilter:['data-ch']});if(+sec.dataset.ch){filmAt=+sec.dataset.ch;fseq.set(filmAt)}
   setTimeout(()=>{if(sec.isConnected)fseq.load()},1800);
   if(window.SGPet){const pet=SGPet.mount($('#pkPet'));if(pet){const sync=()=>pet.pause(sec.dataset.ch!=='0');new MutationObserver(sync).observe(sec,{attributes:true,attributeFilter:['data-ch']});sync()}}
   window.__pk={pick,glide,topOf,near,fseq}}
