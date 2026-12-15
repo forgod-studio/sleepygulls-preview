@@ -10,7 +10,7 @@ const low=()=>(navigator.hardwareConcurrency||4)<4;
 
 /* ── 尺寸（公尺）── */
 const W=1.88,D=1.52,R=.07;
-const BAND_H=.062,BAND_B=.026,BASE=.012,NB=3;
+const BAND_H=.052,BAND_B=.022,BASE=.012,NB=4;
 const HB=BASE+NB*BAND_H;            /* 針織側帶頂 */
 const QH=.075,QB=.024;               /* 鋪棉頂 */
 const LABEL_X=-W/2+.34;
@@ -41,7 +41,7 @@ function knitMaps(){const N=256,hf=new Float32Array(N*N),n1=noise(N,N,4),n2=nois
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const col=(i/16)|0,dir=col%2?1:-1,t=(j+dir*(i%16)*1.1)/5.333;
   const rib=.5+.5*Math.sin(2*Math.PI*t),edge=Math.min(i%16,16-i%16)/8;hf[j*N+i]=rib*.7*(.55+.45*Math.min(1,edge*2))+n1[j*N+i]*.3;
   fl[j*N+i]=n1[j*N+i]*.6+n2[j*N+i]*.4}
- return{map:colorTex(hf,N,N,(v,i)=>{const k=.15+.2*v+.16*fl[i]*fl[i];return[k*255,k*258,k*270]},[10,10]),normal:normalTex(hf,N,N,3.2,[10,10])}}
+ return{map:colorTex(hf,N,N,(v,i)=>{const k=.11+.17*v+.12*fl[i]*fl[i];return[k*255,k*255,k*258]},[10,10]),normal:normalTex(hf,N,N,3.2,[10,10])}}
 function smoothFabric(){const N=256,n=noise(N,N,8),hf=n.map(v=>v*.5);return normalTex(hf,N,N,1.2,[10,10])}
 function latexMaps(){const N=256,hf=new Float32Array(N*N).fill(1);
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i%32)-16,y=(j%32)-16,ox=((i/32|0)+(j/32|0))%2?0:0,r=Math.hypot(x,y);if(r<4.5)hf[j*N+i]=Math.max(0,r/4.5)*.6}
@@ -123,18 +123,18 @@ function buildMattress(M){
  for(let i=0;i<=NB;i++)shell.add(new T.Mesh(piping(W,D,R,BASE+i*BAND_H,BAND_B*.62,.0065),M.pipe));
  const base=new T.Mesh(slab(W-.01,D-.01,BASE+.004,R,.004,2),M.pipe);shell.add(base);
  /* 標章：沿著側帶起伏縫上 */
- const lw=.158,lh=HB-BASE-.012,lg=new T.PlaneGeometry(lw,lh,1,90),p=lg.attributes.position;
- for(let i=0;i<p.count;i++){const yy=p.getY(i)+BASE+.006+lh/2;p.setZ(i,D/2+.0035-Math.min(bandInset(yy),.011))}lg.translate(0,BASE+.006+lh/2,0);lg.computeVertexNormals();
+ /* 標章拉直、平貼，像舊版影片一樣橫跨下面三條側帶 */
+ const lh=3*BAND_H-.004,lw=lh*LW/LH,lg=new T.PlaneGeometry(lw,lh);lg.translate(0,BASE+.002+lh/2,D/2+.0045);
  const label=new T.Mesh(lg,M.label);label.position.x=LABEL_X;label.castShadow=true;shell.add(label);
  g.add(shell);
  return{g,L,shell,top:lt,label}}
 
 /* ── 攝影棚環境光（給布料反光）── */
-function studioEnv(R){const s=new T.Scene();s.add(new T.Mesh(new T.BoxGeometry(20,10,20),new T.MeshBasicMaterial({color:'#0a0d14',side:T.BackSide})));
+function studioEnv(R){const s=new T.Scene();s.add(new T.Mesh(new T.BoxGeometry(20,10,20),new T.MeshBasicMaterial({color:'#0a1428',side:T.BackSide})));
  const box=(w,h,pos,rot,c)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));m.position.set(...pos);m.rotation.set(...rot);s.add(m)};
  box(6,4,[0,4.9,0],[Math.PI/2,0,0],new T.Color(3.2,3.1,3));      /* 頂燈 */
  box(1.4,5,[-6,2,2],[0,Math.PI/2,0],new T.Color(2.2,2.1,2));     /* 左長條 */
- box(1.2,4,[6,1.6,-3],[0,-Math.PI/2,0],new T.Color(1.1,1.4,2.2)); /* 右後冷光 */
+ box(1.2,4,[6,1.6,-3],[0,-Math.PI/2,0],new T.Color(.9,1.4,2.6)); /* 右後冷光 */
  box(5,2,[0,1.5,9.9],[0,Math.PI,0],new T.Color(.6,.6,.62));       /* 前方補光 */
  const pm=new T.PMREMGenerator(R),rt=pm.fromScene(s,.035);pm.dispose();return rt.texture}
 
@@ -162,12 +162,13 @@ class Mattress3D{
    knit:new T.MeshPhysicalMaterial({map:k.map,normalMap:k.normal,normalScale:new T.Vector2(1.4,1.4),roughness:.9,sheen:1,sheenRoughness:.5,sheenColor:new T.Color('#b4bdcc'),envMapIntensity:env}),
    knitCap:new T.MeshStandardMaterial({color:'#2a2e35',roughness:.95}),
    pipe:new T.MeshPhysicalMaterial({color:'#0b0c0f',roughness:.42,clearcoat:.3,clearcoatRoughness:.5,envMapIntensity:.8}),
-   label:new T.MeshPhysicalMaterial({map:labelTex(opt.base||'img/'),roughness:.55,sheen:.35,sheenColor:new T.Color('#fff'),envMapIntensity:.5}),
+   label:new T.MeshPhysicalMaterial({map:null,emissive:new T.Color('#ffffff'),emissiveIntensity:.22,roughness:.55,sheen:.35,sheenColor:new T.Color('#fff'),envMapIntensity:.5}),
    grid:new T.MeshStandardMaterial({map:gridMap(),roughness:.95}),
    pocket:new T.MeshPhysicalMaterial({map:pocketMap(),roughness:.85,sheen:.6,sheenColor:new T.Color('#fff'),envMapIntensity:env}),
    edge:new T.MeshStandardMaterial({color:'#D9D3C4',roughness:.95,envMapIntensity:env}),
    memory:new T.MeshPhysicalMaterial({color:'#C9D9E3',roughness:.92,sheen:.4,sheenColor:new T.Color('#fff'),envMapIntensity:env}),
    latex:new T.MeshPhysicalMaterial({color:'#F2E9CF',normalMap:lx.normal,roughness:.88,envMapIntensity:env})};
+  {const lt=labelTex(opt.base||'img/');M.label.map=lt;M.label.emissiveMap=lt;M.label.needsUpdate=true}
   this.fade=[M.knit,M.knitCap,M.label];
   /* 主體＋倒影 */
   this.root=new T.Group();S.add(this.root);
@@ -175,15 +176,15 @@ class Mattress3D{
   this.B=buildMattress(M);this.B.g.scale.y=-1;this.root.add(this.B.g);this.B.g.traverse(o=>{o.castShadow=false});
   /* 地板（半透明，透出倒影）＋接觸陰影 */
   const fl=cv(256,256),fx=fl.getContext('2d'),gr=fx.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,'#fff');gr.addColorStop(.55,'#bbb');gr.addColorStop(1,'#000');fx.fillStyle=gr;fx.fillRect(0,0,256,256);
-  this.floor=new T.Mesh(new T.PlaneGeometry(16,16),new T.MeshStandardMaterial({color:'#070b14',roughness:.6,transparent:true,opacity:.9,alphaMap:tex(fl,{srgb:false}),depthWrite:false}));
+  this.floor=new T.Mesh(new T.PlaneGeometry(16,16),new T.MeshStandardMaterial({color:'#0b1a33',roughness:.45,transparent:true,opacity:.9,alphaMap:tex(fl,{srgb:false}),depthWrite:false}));
   this.floor.rotation.x=-Math.PI/2;this.floor.receiveShadow=true;this.floor.renderOrder=1;S.add(this.floor);
   const sh=cv(128,128),sx=sh.getContext('2d'),sg=sx.createRadialGradient(64,64,10,64,64,64);sg.addColorStop(0,'rgba(0,0,0,.9)');sg.addColorStop(1,'rgba(0,0,0,0)');sx.fillStyle=sg;sx.fillRect(0,0,128,128);
   this.cs=new T.Mesh(new T.PlaneGeometry(W+.7,D+.7),new T.MeshBasicMaterial({map:tex(sh),transparent:true,depthWrite:false,opacity:.75}));this.cs.rotation.x=-Math.PI/2;this.cs.position.y=.002;this.cs.renderOrder=2;S.add(this.cs);
   /* 燈 */
-  S.add(new T.HemisphereLight('#b9c8e6','#0b0f18',.35));
-  const key=this.key=new T.DirectionalLight('#FFF3E2',2.4);key.position.set(-2.6,4.6,3.2);key.castShadow=true;
+  S.add(new T.HemisphereLight('#a9c2ee','#0a1428',.5));
+  const key=this.key=new T.DirectionalLight('#F2F5FF',2.3);key.position.set(-2.6,4.6,3.2);key.castShadow=true;
   key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-2.4,right:2.4,top:2.4,bottom:-2.4,near:.5,far:14});key.shadow.bias=-.0004;key.shadow.normalBias=.02;key.shadow.radius=6;S.add(key);
-  const rim=new T.DirectionalLight('#8FB8FF',2.4);rim.position.set(3,2.2,-4);S.add(rim);
+  const rim=new T.DirectionalLight('#7FAEFF',2.8);rim.position.set(3,2.2,-4);S.add(rim);
   const fill=new T.DirectionalLight('#ffffff',.35);fill.position.set(3,1,5);S.add(fill);
   /* 層號（金色點）*/
   this.dots=[...Array(6)].map((_,i)=>{const d=document.createElement('i');d.textContent=i+1;host.appendChild(d);return d});
