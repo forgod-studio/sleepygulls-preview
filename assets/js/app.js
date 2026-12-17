@@ -518,7 +518,7 @@ pages.about.after=()=>film($('#film'));
 /* ── 認證 ── */
 pages.certs=()=>`<section class="page-top"><div class="wrap"><div class="crumb"><a href="#/">首頁</a> / 無毒認證</div><span class="eyebrow">Certifications</span><h1 class="h1 split">為什麼要選<br>無毒材質的床墊？</h1>
  <p class="lead rv">我們的床墊獲得歐盟 REACH、法國 GREENFIRST® 等多項國際認證，Tencel 中空天絲棉有效排放熱氣、不悶熱。生產過程符合綠色製程標準，讓您在享受舒適睡眠的同時，也為地球盡一份心力。</p></div></section>
- <section class="wrap"><div class="certs">${CERTS.map((c,i)=>`<div class="cert rv rv-d${i%4}" onclick="this.classList.toggle('flip')"><div class="in"><div class="f"><img src="${c.img}" alt="${c.n}"><b>${c.n}</b><span>${c.s}</span></div><div class="b"><b>${c.n}</b>${c.d}</div></div></div>`).join('')}</div></section>
+ <section class="wrap"><div class="certs">${CERTS.map((c,i)=>`<div class="cert rv rv-d${i%4}"><div class="in"><div class="f"><img src="${c.img}" alt="${c.n}"><b>${c.n}</b><span>${c.s}</span></div><div class="b"><b>${c.n}</b>${c.d}</div></div></div>`).join('')}</div></section>
  ${[['REACH 法規','REACH 是歐盟針對化學物質安全的高標準法規，涵蓋泡棉、布料、膠水、金屬零件等所有寢具會使用到的材料。如果說國際認證是睡眠世界的「飛航標準」，那 REACH 就像是鷗鷗睏海鷗們每天遵守的航圖。',['泡棉（PU、HR、記憶膠）：避免塑化劑、甲醛、DMF、有機錫化合物等可能揮發的風險物質。','天然乳膠：遠離亞硝胺、重金屬與有害揮發物。','表布、車縫線與染整工序：不使用歐盟禁止的偶氮染料，並嚴控重金屬、甲醛與全氟化合物（PFAS）。','膠水與輔料：保持低氣味、低揮發，並提供完整 SDS 與 REACH 符合聲明。','金屬零件（獨立筒彈簧、五金）：鍍層不含六價鉻與有害重金屬。'],D.img['c-reach']],
   ['法國 GREENFIRST® 防螨認證','專門針對天然防螨處理的環保認證，確保織物、床墊等產品具備防螨效果，同時不含對人體有害的化學成分。',['天然植萃配方：使用檸檬、薰衣草、尤加利等植物萃取物驅趕塵蟎，無化學藥劑殘留。','防螨持久：對塵蟎的防護效果長達至少 30 次洗滌（適用於織品）。','無毒安全：不含殺蟲劑與有害化學物質，經歐盟 REACH 法規測試。','環保友善：通過 OEKO-TEX Standard 100 國際環保紡織品認證。'],D.img['c-greenfirst']],
   ['TENCEL™ 中空天絲棉','TENCEL™ 是一種嫘縈（再生纖維素纖維），主要來自永續管理的木材，透過環保封閉式製程將木漿轉化為纖維。',['極致親膚，細緻柔軟：觸感絲滑柔順，不易刺激肌膚。','吸濕排汗，透氣涼爽：吸濕力比棉高 50%，特別適合台灣潮濕氣候。','天然抗菌抑異味：濕度調節能力降低細菌孳生機率。','環保永續：生產溶劑可回收超過 99%，獲得歐盟 EU Ecolabel 環保認證。','耐用不易起毛球：多次清洗仍保持柔軟與光澤。'],D.img['c-tencel']]].map(([h,p,l,im],i)=>`
@@ -594,6 +594,7 @@ addEventListener('hashchange',route);
 addEventListener('click',e=>{const a=e.target.closest('a[href^="#/"]');if(a&&a.getAttribute('href')===location.hash){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}});
 
 /* 啟動 */
+document.addEventListener('click',e=>{const c=e.target.closest('.cert');if(c)c.classList.toggle('flip')});
 shell();
 route();
 let ld=0;const done=()=>{if(ld++)return;setTimeout(()=>$('#loader').classList.add('done'),350)};
