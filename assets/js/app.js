@@ -247,14 +247,14 @@ pages.home.after=()=>{
    return{get cur(){return cur},get tg(){return tg},load,to(f){tg=Math.max(0,Math.min(n-1,f));load();if(!raf){lt=performance.now();raf=requestAnimationFrame(tick)}},set(f){cur=tg=f;draw()}}};
   /* 開場影片：直接播原片（1080p），往下順播、往回用倒轉版，畫質與原片相同 */
   const mkVid=(f,r)=>{const T=[0,2.6,5.6,11.66],D=11.7,sfx=innerWidth<=900?'-m':'',RATE=2.4;let lp=0,act=f,raf=0,loaded=false,job=0,playing=false;
-   const load=()=>{if(loaded)return;loaded=true;f.src=`media/open-f${sfx}.mp4?v=3`;r.src=`media/open-r${sfx}.mp4?v=3`;f.preload=r.preload='auto';f.load();r.load()};
+   let rl=false;const loadF=()=>{if(loaded)return;loaded=true;f.src=`media/open-f${sfx}.mp4?v=3`;f.preload='auto';f.load()};const load=()=>{loadF();if(rl)return;rl=true;r.src=`media/open-r${sfx}.mp4?v=3`;r.preload='auto';r.load()};
    const show=v=>{act=v;f.classList.toggle('on',v===f);r.classList.toggle('on',v===r)};
    const pos=()=>playing?(act===f?f.currentTime:D-r.currentTime):lp;
    const seek=(v,t)=>new Promise(res=>{t=Math.max(0,Math.min(D-.04,t));let done=false;const ok=()=>{if(done)return;done=true;v.removeEventListener('seeked',ok);res()};v.addEventListener('seeked',ok);const go=()=>{try{v.currentTime=t}catch(e){ok()}setTimeout(ok,1500)};if(v.readyState<1)v.addEventListener('loadedmetadata',go,{once:true});else go()});
    const run=async c=>{const id=++job;load();const p=pos(),goal=T[c];f.pause();r.pause();playing=false;lp=p;cancelAnimationFrame(raf);if(Math.abs(goal-p)<.04){lp=goal;return}
     const fwd=goal>p,v=fwd?f:r,end=fwd?goal:D-goal;await seek(v,fwd?p:D-p);if(id!==job)return;show(v);v.playbackRate=RATE;playing=true;v.play().catch(()=>{});
     const tick=()=>{if(id!==job||!v.isConnected)return;if(v.currentTime>=end-.03||v.ended){v.pause();playing=false;lp=goal;if(v.currentTime>end+.07)seek(v,end);seek(fwd?r:f,fwd?D-goal:goal);return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
-   return{load,to:run,set(c){job++;load();f.pause();r.pause();playing=false;lp=T[c];show(f);seek(f,T[c]);seek(r,D-T[c])}}};
+   return{load,loadF,to:run,set(c){job++;load();f.pause();r.pause();playing=false;lp=T[c];show(f);seek(f,T[c]);seek(r,D-T[c])}}};
   const fseq=M3D?{set(){},to(){},load(){}}:mkVid($('#pkVF'),$('#pkVR'));
   if(M3D&&window.SGMat3D){const m=SGMat3D.mount($('#pk3d'),sec);if(m)cleanups.push(()=>m.dispose())}
   let filmAt=0;
@@ -262,7 +262,8 @@ pages.home.after=()=>{
   const seqSync=()=>{const c=+sec.dataset.ch||0;if(Math.abs(c-filmAt)>1)fseq.set(c+(c>filmAt?-1:1));fseq.to(c);filmAt=c;if(seaOn){c===0?seaV.play().catch(()=>{}):seaV.pause()}};
   setTimeout(()=>{if(sec.isConnected)seaGo()},600);
   new MutationObserver(seqSync).observe(sec,{attributes:true,attributeFilter:['data-ch']});if(+sec.dataset.ch){filmAt=+sec.dataset.ch;fseq.set(filmAt)}
-  setTimeout(()=>{if(sec.isConnected)fseq.load()},1800);
+  /* 先只預載往下播的影片；倒轉版等訪客真的往下滑了才載，手機省流量 */
+  const warm=()=>{if(sec.isConnected)(fseq.loadF||fseq.load)()};(window.requestIdleCallback||setTimeout)(()=>setTimeout(warm,1200),{timeout:3000});
   if(window.SGPet){const pet=SGPet.mount($('#pkPet'));if(pet){const sync=()=>pet.pause(sec.dataset.ch!=='0');new MutationObserver(sync).observe(sec,{attributes:true,attributeFilter:['data-ch']});sync()}}
   window.__pk={pick,glide,topOf,near,fseq}}
  /* 商品篩選 */
